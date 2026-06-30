@@ -1,0 +1,15 @@
+<script>
+fetch('https://sindailo.tw/p/townname')
+  .then(response => {
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+      console.log('fetch error.');
+    }
+    return response.json();
+  })
+  .then(data => {
+    console.log(data);
+    words = data;
+  })
+  .catch(error => console.error('Fetch error:', error));
+</script>

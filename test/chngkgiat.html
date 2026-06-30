@@ -1,0 +1,82 @@
+<html>
+<meta charset='utf8'>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<head>
+<style>
+.popup {
+    position:absolute;
+    display: none;
+    width: 60%;
+    height: 30%;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #F5F5DC; /*beige rgb(0,0,0); /* Fallback color */
+    background-color: rgba(#F5F5DC,1.0); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.popup-content {
+  background-color: #fefefe;
+  padding: 30px;
+  font-size: 30px;
+  text-align: center;
+  border: 1px solid #888;
+  width: 80%; height: 40%;
+}
+
+</style>
+</head>
+<body>
+<div style='color:#8b4000; font-size: 1.5em; text-align:center;'>倉頡字根練習</div>
+<br><br>瀏覽器接受齒盤輸入，根據字母判斷倉頡碼位置，其實是英文字母的ASCII編碼送出去，所以愛佇英語輸入狀態，袂使是注音或者倉頡輸入的狀態。
+<br><br><br>
+<div id='modal' style='text-align: center; color: red; font-size: 100px;'></div>
+<!--canvas id='keys' style='position: absolute; border:1px solid #000000;'></canvas-->
+
+<div id="popup" class="popup">
+    <p id="sel_text" style="font-size: 50px;color:red; text-align: center">錯誤</p>
+</div>
+<script>  //$ 被定義做jQuery的風格
+    let $ = function(id) { return document.getElementById(id); };
+    let keys_map = { 'a':'日','b':'月','c':'金', 'd': '木',
+		'e':'水','f':'火','g':'土','h':'竹','i':'戈',
+		'j':'十','k':'大','l':'中','m':'一','n':'弓',
+		'o':'人','p':'心','q':'手','r':'口','s':'尸',
+		't':'廿','u':'山','v':'女','w':'田','y':'卜', 'x':'難'};
+
+    var ran_key;
+    var error_count = 0;
+    let show = $('modal');
+
+    function random_key(map) {
+        let keys_survive = Object.keys(map);
+        console.log(keys_survive);
+        let sel = Math.floor(Math.random() * keys_survive.length);
+        ran_key = keys_survive[sel];
+        if (ran_key == undefined) show.innerHTML = '了矣';
+        else show.innerHTML = keys_map[ran_key];
+        delete map[ran_key];
+    }
+
+    function listener(event) {
+        modal.style.display = 'block';
+        if (event.key == ran_key) {
+            console.log('拍著矣');
+            random_key(keys_map);
+        }
+        else{
+            error_count++;
+            console.log(error_count + ' errors');
+        }
+    }
+
+    document.body.addEventListener('keydown', listener);
+    random_key(keys_map);
+
+    var time_start = 0;
+    const audio = document.getElementById("au");
+
+</script>
+</body>
+</html>

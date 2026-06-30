@@ -1,0 +1,31 @@
+<html>
+<meta charset='utf8'>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<body>
+<script>  //$ 被定義做jQuery的風格
+    let $ = function(id) { return document.getElementById(id); };
+    let png_arr;
+    async function main() {
+        await fetch('https://sindailo.tw/ganbun/getpngfiles.js')
+            .then((data) => {
+                return data.text();
+            }).then(html=> {
+                console.log(html);
+            })
+            .catch(err => console.log(err.message));
+        console.log('end');
+    }
+
+    let img = new Image();
+    document.body.onclick = function(event) {
+      if (event.target == document.body) {
+          document.write('<div><?php echo "OKOK"; ?></div>');
+          //fetch()
+      }
+    }
+
+    main();
+</script>
+</body>
+</html>

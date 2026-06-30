@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+
+  <!-- 只下載，不執行 -->
+  <link rel="preload" href="preload.js" as="script">
+
+  <!-- 下載 + DOM完成後執行 -->
+  <script defer src="defer.js"></script>
+
+  <script>
+    console.log("📄 inline script executed");
+  </script>
+
+</head>
+<body>
+  <h1>Test preload vs defer</h1>
+</body>
+</html>

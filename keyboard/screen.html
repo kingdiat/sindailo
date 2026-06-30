@@ -1,0 +1,57 @@
+<html>
+<meta charset='utf8'>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<head>
+<style>
+
+</style>
+</head>
+<body>
+<!--div>
+good<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+bood<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+cood<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+dood<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+</div-->
+<canvas id='keys' style='position: absolute; border:1px solid #000000;'></canvas>
+
+d<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+d<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+d<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+d<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+<div id='status'></div>
+<script>
+    //document.write('scrollY:'+scrollY);
+    /*document.write('innerWidth:'+innerWidth+'<br>');
+    document.write('innerHeight:'+innerHeight+'<br>');
+    document.write('outerWidth:'+outerWidth+'<br>');
+    document.write('outerHeight:'+outerHeight+'<br>');
+    document.write('screen.width:'+screen.width+'<br>');
+    document.write('screen.height:'+screen.height+'<br>');*/
+
+
+    let canvas = document.getElementById('keys');
+    canvas.width = window.innerWidth;
+    canvas.height = window.outerHeight;
+    let ctx = canvas.getContext('2d');
+    ctx.moveTo(0, 0);
+    //ctx.lineTo(canvas.width, canvas.height);
+    ctx.lineTo(canvas.width, 700);
+    ctx.stroke();
+
+    canvas.addEventListener('mousedown', function(event) {
+        let rect = canvas.getBoundingClientRect();
+
+        let status = document.getElementById('status');
+        status.textContent = JSON.stringify(rect);
+        //status.textContent = (event.clientX-rect.left).toString()
+        //   + (event.clientY-rect.top).toString();
+        alert(rect.top);
+
+    });
+
+
+    //status.textContent = .toString();
+</script>
+</body>
+</html>

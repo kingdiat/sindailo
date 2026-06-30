@@ -1,0 +1,29 @@
+<script type='module'>
+import readline from 'node:readline';
+
+const r1 = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+});
+r1.question(`what's your name?`, name => {
+    console.log(`Hi ${name}!`);
+    r1.close();
+});
+
+const myPromise = new Promise((resolve, reject) => {
+    let success = false;
+    if (success) {
+        resolve('great me.');
+    }
+    else {
+        reject('aie failed.');
+    }
+});
+
+
+
+myPromise
+.then(value => {
+    console.log('Success', value);
+}).catch(err=> console.log('ERROR:', err));
+</script>

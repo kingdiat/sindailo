@@ -1,0 +1,126 @@
+<html>
+<meta charset='utf8'>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<head>
+<style>
+.popup {
+    position:absolute;
+    display: none;
+    width: 60%;
+    height: 30%;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #F5F5DC; /*beige rgb(0,0,0); /* Fallback color */
+    background-color: rgba(#F5F5DC,1.0); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.popup-content {
+  background-color: #fefefe;
+  padding: 30px;
+  font-size: 30px;
+  text-align: center;
+  border: 1px solid #888;
+  width: 80%; height: 40%;
+}
+
+</style>
+</head>
+<body>
+<div style='color:#8b4000; font-size: 1.5em; text-align:center;'>１２５調，華語１４３</div>
+<audio id="au" src="../keyin.mp3" preload="auto"></audio>
+<br><br><br><br><br>
+<div id='modal' style='text-align: center; color: red; font-size: 100px;'></div>
+<!--canvas id='keys' style='position: absolute; border:1px solid #000000;'></canvas-->
+<canvas id='keys' style='position: absolute; border:1px solid #000000;'></canvas>
+
+<div id="popup" class="popup">
+    <p id="sel_text" style="font-size: 50px;color:red; text-align: center">錯誤</p>
+</div>
+<script>  //$ 被定義做jQuery的風格
+
+    function cal_time() {
+        if (time_start == 0) time_start = (new Date()).getTime();
+        else time_temp = (new Date()).getTime();
+        return (time_temp - time_start);
+    }
+
+    function listener(event) {
+        cal_time(); 
+        sel = random_word();
+	words.splice(sel, 1);
+        if (sel == null) {	    
+            let t = Math.round((cal_time()/1000 * 10)/10);
+            if (error_count!==0) { //無錯誤，綠色，有錯，紅色
+                show.innerHTML = "<span style='font-size: 40px'>END " + t + '秒'
+                             + "</span>";
+            }
+            else show.innerHTML = "<span style='font-size: 40px; color: green;'>END " + t + '秒'
+            canvas.removeEventListener('mousedown', listener);
+        }
+    }
+
+    async function loadimg(key, row, col) {
+        img.src = '/keyboard/rsp.png';
+        img.onload = function() {
+            ctx.drawImage(img, col*gridWidth, row*gridHeight,
+		                  gridWidth, gridHeight);
+        };
+        img.src = '/keyboard/' + key + '.png';
+        img.onload = function() {
+            ctx.drawImage(img, col*gridW, row*gridH, gridW, gridH);
+        };
+    }
+
+    function random_word() {
+        if (words.length == 0) return null;  //了矣，無通選矣
+        else {
+            sel = Math.floor(Math.random() * words.length);
+            show.innerHTML = words[sel]; 
+	    return sel;
+	}
+    }
+
+    let $ = function(id) { return document.getElementById(id); };
+    let check_arr = [];
+    let sel;
+    let show = $('modal');
+    var time_start = 0, time_temp = 0;
+    var error_count = 0;
+
+    let keys = [ ['2', '3', '5', '7', '8', '9', 'sub', 'en'],
+                 ['bp', 'p', 'm', 'd', 't', 'n', 'l', 'kg'],
+                 ['k', 'h', 'ts', 'ch', 's', 'z', 'b', 'g'],
+                 ['ng', 'a', 'e', 'o', 'oo', 'i', 'u', 'sp'] ];
+
+    let words = [ 'sai','hóo', 'gâu', 'kgáu','sann','dé', 'ziông', 'dánn',
+        	'lâng','é', 'si','gî','sî','kga', 'tua', 'ni','nâ','ziáu',
+	'lâi','ông','di','hó','íng', 'choo', 'bô', 'kû', 'ui', 'ziá','bpo', 
+        'kiáu', 'pe', 'tiám', 'tsia', 'mn̂g', 'pang', 'san', 'enn'];
+
+    let canvas = $('keys');
+    canvas.style.top = window.innerHeight*3/4;
+    canvas.style.left = 0; //內定是會 8 當作 0，所以先倒徒 0 pixels. 對稱
+    canvas.width = window.innerWidth;
+    let gridW = canvas.width/8;
+    canvas.height = window.innerHeight/4;
+    let gridH = canvas.height/4;
+    let img = new Image();
+
+    canvas.addEventListener('mousedown', listener);
+    let ctx = canvas.getContext('2d');
+      
+    for (let j=0; j<keys.length; j++) {
+        for (let k=0; k<8; k++) {
+            let img = new Image();
+            img.src = '/keyboard/'+keys[j][k]+'.png';
+            img.addEventListener('load', function() {
+                ctx.drawImage(img, k*gridW, j*gridH, gridW, gridH);
+            });
+        }
+    }
+
+</script>
+</body>
+</html>

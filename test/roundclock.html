@@ -1,0 +1,182 @@
+<meta charset="utf8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<body style="background-color:#ffffff; color:red;text-align:center;">
+<br>
+<div style="text-align:center; font-size:100px;">這 馬 時 間 [<span style="color:blue">5進位</span>]</div>
+<canvas id="myCanvas"></canvas>
+<script>
+const canvas = document.getElementById('myCanvas');
+const ctx = canvas.getContext('2d');
+const browserHeight = window.innerHeight;
+canvas.width = window.innerWidth*0.9;
+canvas.height = 600;
+const step = canvas.width / 12;
+const wstep = step*4;
+const hstep = step * 0.7;
+const swidth = step*0.9;
+const color = ['purple', '#cc6600', '#00cc00'];
+
+function draw5Height(xpos, two, one, zero) {
+    ctx.fillStyle = color[xpos];  //xpos 排順是時，分，秒
+    ctx.font = "90px Arial";
+    ctx.fillRect(xpos*wstep, 450 - two*hstep, swidth, two*hstep );
+    if (two == 0 && xpos==0);
+    else ctx.fillText(two, xpos*wstep + step*0.3, 550);
+    ctx.fillRect(xpos*wstep + step, 450 - one*hstep, swidth, one*hstep);
+    ctx.fillText(one, xpos*wstep+ step+ step*0.3, 550);
+    ctx.fillRect(xpos*wstep + step*2, 450 - zero*hstep, swidth, zero*hstep);
+    ctx.fillText(zero, xpos*step*4 + step*2 + step*0.3, 550);
+}
+
+function paint(arr) {
+   // bit two, one, zero
+  for (let j=0; j<=2; j++) {
+    let val = arr.pop(); //掠出秒、紲落分、上尾時
+    let zero = val % 5;
+    let one = Math.floor(val/5);
+    let two = 0;
+    if (one > 4) {
+      two = Math.floor(one/5);
+      one = one % 5;
+    }
+    draw5Height((2-j), two, one, zero);
+  }
+}
+
+function timeHMS() {  //取得時分秒入去陣列
+    let time = [];
+    let now = new Date();
+    time.push(now.getHours());
+    time.push(now.getMinutes());
+    time.push(now.getSeconds());
+    return time;
+}
+
+function drawBarChart() {
+    ctx.save();
+ctx.translate(radius*2, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(54, 162, 235, 0.7)';
+    paint(timeHMS());
+    //paint([16, 46, 58 ]);
+ctx.restore();
+    requestAnimationFrame(drawBarChart);
+}
+
+let radius = canvas.height / 3;
+
+// 將原點 (0,0) 移到畫布中心
+ctx.save();
+ctx.translate(radius, radius);
+
+// 縮小半徑一點，保留邊距 (90%)
+radius = radius * 0.60;
+
+// 啟動時鐘
+setInterval(drawClock, 1000); // 每 1000 毫秒 (1秒) 更新一次
+drawClock(); // 頁面載入時先畫一次，避免延遲
+ctx.restore();
+
+function drawClock() {
+    drawFace(ctx, radius);
+    drawNumbers(ctx, radius);
+    drawTime(ctx, radius);
+}
+
+// 1. 畫鐘面 (圓盤與中心點)
+function drawFace(ctx, radius) {
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+    ctx.fillStyle = 'black';
+    ctx.fill();
+
+    // 畫外框
+    let grad = ctx.createRadialGradient(0, 0, radius * 0.95, 0, 0, radius * 1.05);
+    grad.addColorStop(0, '#333');
+    grad.addColorStop(0.5, 'white');
+    grad.addColorStop(1, '#333');
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = radius * 0.1;
+    ctx.stroke();
+
+    // 畫中心點
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.1, 0, 2 * Math.PI);
+    ctx.fillStyle = '#333';
+    ctx.fill();
+}
+
+// 2. 畫數字
+function drawNumbers(ctx, radius) {
+    ctx.font = radius * 0.15 + "px Arial"; // 字體大小隨半徑縮放
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+
+    for(let num = 1; num <= 12; num++){
+        // 計算數字的角度 (每個數字間隔 30 度 = PI/6 弧度)
+        let ang = num * Math.PI / 6;
+
+        // 旋轉畫布到該角度
+        ctx.rotate(ang);
+        // 往外推移一段距離 (半徑的 85%) 畫字
+        ctx.translate(0, -radius * 0.85);
+        // 將畫布轉正 (否則數字會跟著轉)
+        ctx.rotate(-ang);
+
+        ctx.fillStyle = "red";
+        if (Math.floor(num/5)==0) {
+            ctx.fillText((num%5).toString(), 0, 0);
+        }
+        else
+            ctx.fillText(Math.floor(num/5).toString()+(num%5).toString(), 0, 0);
+
+        // 恢復畫布狀態，回到中心點
+        ctx.rotate(ang);
+        ctx.translate(0, radius * 0.85);
+        ctx.rotate(-ang);
+    }
+}
+
+// 3. 畫指針
+function drawTime(ctx, radius){
+    const now = new Date();
+    let hour = now.getHours();
+    let minute = now.getMinutes();
+    let second = now.getSeconds();
+
+    // 計算時針角度 (小時 + 分鐘的偏移量)
+    hour = hour % 12;
+    // (hour * 30度) + (minute * 0.5度) + (second * (0.5/60)度)
+    let hourAng = (hour * Math.PI / 6) + (minute * Math.PI / (6 * 60)) + (second * Math.PI / (360 * 60));
+    drawHand(ctx, hourAng, radius * 0.5, radius * 0.07, "purple");
+
+    // 計算分針角度
+    // (minute * 6度) + (second * 0.1度)
+    let minuteAng = (minute * Math.PI / 30) + (second * Math.PI / (30 * 60));
+    drawHand(ctx, minuteAng, radius * 0.7, radius * 0.05, "darkorange");
+
+    // 計算秒針角度
+    // (second * 6度)
+    //let secondAng = (second * Math.PI / 30);
+    //drawHand(ctx, secondAng, radius * 0.9, radius * 0.02, "#ff4040");
+}
+
+// 畫單一支指針的通用函式
+function drawHand(ctx, pos, length, width, color) {
+    ctx.beginPath();
+    ctx.lineWidth = width;
+    ctx.lineCap = "round"; // 圓頭指針
+    ctx.strokeStyle = color;
+    ctx.moveTo(0,0);
+    ctx.rotate(pos);
+    ctx.lineTo(0, -length);
+    ctx.stroke();
+    ctx.rotate(-pos); // 畫完後要轉回原位
+}
+
+
+// 啟動動畫
+drawBarChart();
+</script>
+<br>
+<div style="text-align:center;color:green; font-size:80px;">sindailo.tw <span style="font-size:70px">新台羅.台灣</span></div>

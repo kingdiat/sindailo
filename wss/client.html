@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8" />
+<button id="connect">Connect</button>
+<button id="sendText">Send Text</button>
+<button id="sendJson">Send JSON</button>
+<button id="sendBin">Send Binary</button>
+<pre id="log"></pre>
+
+<script>
+let ws;
+
+const log = (msg) => {
+  document.querySelector("#log").textContent += msg + "\n";
+};
+
+document.querySelector("#connect").onclick = () => {
+  ws = new WebSocket("wss://sindailo.tw/wss/");
+  ws.binaryType = "arraybuffer";
+
+  ws.onopen = () => log("open");
+  ws.onmessage = (e) => log("recv: " + (typeof e.data === "string" ? e.data : `[binary ${e.data.byteLength} bytes]`));
+  ws.onclose = () => log("close");
+  ws.onerror = (e) => log("error: " + e.message);
+};
+
+document.querySelector("#sendText").onclick = () => {
+  ws?.send("hello server");
+};
+
+document.querySelector("#sendJson").onclick = () => {
+  ws?.send(JSON.stringify({ type: "ping", n: 1 }));
+};
+
+document.querySelector("#sendBin").onclick = () => {
+  // 示範送一段 binary（像錄音 chunk）
+  const bytes = new Uint8Array([1, 2, 3, 4, 5, 255]);
+  ws?.send(bytes.buffer);
+};
+</script>
+

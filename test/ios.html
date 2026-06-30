@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drag and Drop Example</title>
+    <style>
+        #dragElement {
+            width: 100px;
+            height: 100px;
+            background-color: #4CAF50;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: grab;
+        }
+
+        #dropZone {
+            width: 300px;
+            height: 300px;
+            border: 2px dashed #ccc;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div id="dragElement" draggable="true">
+        Drag Me
+    </div>
+    <div id="dropZone">
+        Drop Zone
+    </div>
+
+<script>
+// Get the elements
+const dragElement = document.getElementById("dragElement");
+const dropZone = document.getElementById("dropZone");
+
+// Drag Start Event
+dragElement.addEventListener("dragstart", (e) => {
+    // Set the data for the drag operation
+    e.dataTransfer.setData("text", e.target.id);
+    // Optionally add styling to indicate dragging
+    e.target.style.opacity = "0.5";
+});
+
+
+dropZone.addEventListener("dragover", (e) => {
+    e.preventDefault(); // This is required to allow dropping
+});
+
+dropZone.addEventListener("drop", (e) => {
+    dropZone.style.backgroundColor = "#e0ffe0";
+});
+
+</script>
+</body>
+</html>

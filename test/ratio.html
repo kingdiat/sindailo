@@ -1,0 +1,34 @@
+<meta charset="utf8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<canvas id="myCanvas"></canvas>
+<script>
+const canvas = document.getElementById('myCanvas');
+const ctx = canvas.getContext('2d');
+const dpr = window.devicePixelRatio || 1;
+
+document.write('dpr:' + dpr + " " + 'w:' + window.innerWidth);
+document.write(' h:' + window.innerHeight);
+// 3. 設定「實際繪圖」的大小 (乘以倍率)
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// 現在畫圖就會非常清晰了！
+ctx.fillStyle = 'blue';
+//ctx.fillRect(0, 0, canvas.width-10, canvas.height-30);
+ctx.beginPath();
+ctx.strokeStyle = 'red';
+ctx.moveTo(0, 0);
+ctx.lineTo(canvas.width, canvas.height);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(0, 0);
+ctx.strokeStyle = 'green';
+ctx.lineTo(384, 721);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(0, 0);
+ctx.strokeStyle = 'blue';
+ctx.lineTo(384, 673);
+ctx.stroke();
+
+</script>

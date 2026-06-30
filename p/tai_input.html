@@ -1,0 +1,182 @@
+<!doctype html>
+<head>
+<meta charset="utf-8">
+<title>一逝編輯器</title>
+<body onload="setWidth()">
+    <canvas id="myCanvas" width="1280" height="500" style="border:1px solid #000000;"></canvas><br>
+  <div><div id="bar" style="position: relative; left: 10;">
+  <textarea id="str" style=" font-size: 24px; border: 2px solid #336600;color:#800000;"
+  disabled rows="1" cols="50"></textarea><button onclick="smallify(event)">縮小</button><button onclick="largify(event)">放大</button>
+  </div></div>
+<script>
+    var str = document.getElementById("str");
+    var cv = document.getElementById("myCanvas");
+    var ctx = cv.getContext("2d");
+    var fontsize = 400;
+
+    str.value = "|";
+
+    var cArr = new Array(); var cur = 0, front = 0;
+    var tones = [2, 3, 5, 7, 8]; var mothers = ['a', 'e', 'o', 'i', 'u'];
+    var s_mothers = mothers.slice(0, 3);
+    var w_mothers = mothers.slice(3);
+    var mtone = ['m', 'n'];
+    var a = ["á", "à", "â", "ā", "a̍"],
+        e = ["é", "è", "ê", "ē", "e̍"],
+        o = ["ó", "ò", "ô", "ō", "o̍"],
+        i = ["í", "ì", "î", "ī", "i̍"],
+        u = ["ú", "ù", "û", "ū", "u̍"],
+        n = ["ń", "ǹ", "n̂", "n̄", "n"],
+        m = ["ḿ", "m", "m", "m̄", "m"];
+    var rel = {'2': 0, '3': 1, '5': 2, '7': 3, '8': 4};  //調號關連到array
+    var motherTone = {'a': a, 'e': e, 'o': o, 'i': i, 'u': u};
+    var s_motherTone = {'a': a, 'e': e, 'o': o};
+    var w_motherTone = {'i': i, 'u': u};
+    var mTone;
+    var key;
+
+    function setWidth() {
+        cv.width = window.innerWidth*2;
+        ctx.font = "400px Arial";
+    }
+
+    function smallify(event) {
+        fontsize -= 50;
+        ctx.font = fontsize.toString()+"px Arial";
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.fillText(getString(cArr), 100, 350);
+        event.stopPropagation();
+    }
+    function largify(event) {
+        fontsize += 50;
+        ctx.font = fontsize.toString()+"px Arial";
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.fillText(getString(cArr), 100, 350);
+        event.stopPropagation();
+    }
+
+    function getString(arr) {
+        var str = '';
+        for (var j = 0; j < arr.length; j++) {
+            str = str.concat(arr[j]);
+        }
+        return str;
+    }
+
+    function isTone(key) {
+        for (var j = 0; j < tones.length; j++) {
+            if (key == tones[j]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function isMother(key) {
+        for (var j = 0; j < mothers.length; j++) {
+            if (key == mothers[j]) return true;
+        }
+        return false;
+    }
+
+    function isStrongMother(key) {
+        for ( var j=0; j<s_mothers.length; j++) {
+            if (key == s_mothers[j]) return true;
+        }
+        return false;
+    }
+
+    function isWeakMother(key) {
+        for (var j = 0; j < w_mothers.length; j++) {
+            if (key == w_mothers[j]) return true;
+        }
+        return false;
+    }
+
+    document.onkeypress = function(event) {
+        if (event.keyCode >= 32 && event.keyCode <= 127) {
+            key = String.fromCharCode(event.keyCode);
+
+            if (isTone(key)) {
+                var j = 0;
+                cnum = cur-4 >= 0 ? 4: cur; //check num
+                for (j=1; j<=cnum; j++) {
+                    var ckey = cArr[cur-j];
+                    var preckey = cArr[cur-j-1];
+                    if ( isStrongMother(ckey) ) {
+                        cArr[cur-j] = s_motherTone[ckey][rel[key]];
+                        break;
+                    }
+                    if (isWeakMother(ckey)) { //先後壁key
+                        if ( isStrongMother(preckey) ) {
+                            cArr[cur-j-1] = s_motherTone[preckey][rel[key]];
+                            break;
+                        }
+                        else {
+                            cArr[cur-j] = w_motherTone[ckey][rel[key]];
+                            break;
+                        }
+                    }
+                    if (ckey=='n') {
+                        if (cArr[cur-j+1]=='g' && !isMother(cArr[cur-j-1])) {
+                            cArr[cur-j] = n[rel[key]];
+                            break;
+                        }
+                    }
+                    if (ckey=='m') {
+                        if (isMother(preckey)) {
+                            cArr[cur-j-1]= motherTone[preckey][rel[key]];
+                        }
+                        else cArr[cur-j] = m[rel[key]];
+                        break;
+                    }
+                    if (ckey==' ') { j = cnum+1; }
+                }
+                if (j > cnum) { cArr.splice(cur, 0, key); cur++; front++; }
+            }
+            else { //毋是音調號直接加入
+                cArr.splice(cur,0, key);
+                cur++; front++;
+                //cArr[front++] = key; cur++;
+            }
+        }
+        str.value = getString(cArr.slice(0, cur)) + "|" + getString(cArr.slice(cur));
+        //alert(ctx);
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        //ctx.fillText(str.value, 100, 350);  //袂使無 value，因為是物件
+        ctx.fillText(getString(cArr), 100, 350);
+    }
+
+    document.onscroll = function(event) {
+    }
+
+    document.onclick = function(event) {
+        var x = event.pageX;
+        bar.style.left = x.toString()+"px";
+    }
+
+    document.onkeydown = function(event) {
+        if (event.keyCode == 8) {
+            if (cur >= 1) {
+                cArr.splice(cur-1, 1);
+                cur--; front--;
+            }
+            str.value = getString(cArr) + '|';
+        }
+        else if (event.keyCode == 37) { // left arrow
+            if (cur >= 1) cur--;
+            str.value = getString(cArr.slice(0, cur)) + "|" + getString(cArr.slice(cur));
+        }
+        else if (event.keyCode == 39) { //right arrow
+            if (cur < front) cur++;
+            str.value = getString(cArr.slice(0, cur)) + "|" + getString(cArr.slice(cur));
+        }/*
+        else if (event.keyCode == 13) {
+            cur = front;
+            //str.value = getString(0, front) + '|';
+        }
+        ctx.fillText(str.value, 100, 350);*/
+    }
+  </script>
+</body>
+</html>

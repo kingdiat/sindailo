@@ -1,0 +1,33 @@
+<meta charset='utf8'>
+<!--meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"-->
+<div id="pos" style="position: absolute">This line for 中文字體</div>
+<canvas id='keys' style=' border:1px solid #000000;'></canvas>
+
+<script>
+    let pos = document.getElementById('pos').innerHTML;
+    pos = screen.width;
+    let canvas = document.getElementById('keys');
+    canvas.top = 100;
+    canvas.width = screen.width - 15;
+    canvas.height = screen.availHeight - 100;
+
+    canvas.addEventListener('mousedown', function(event) {
+        let rect = canvas.getBoundingClientRect();
+        //let x = event.clientX - rect.left;
+        //let y =  event.clientY - rect.top;
+        let x = rect.left; let y = rect.right;
+        alert(x + "-" + y);
+    });
+</script>
+<!--
+devicePixelRatio 佇macos brave是 2   公式 = physical/dip (device independent pixel)
+    佇A42 chrome看來是 1.875
+
+screen.width screen.height 這个佮browser有完全佔滿screen無關係。
+            macos brave 是1440 , 900 availWidth相仝，availHeight 是790 竟然減110
+
+A42 android chrome 是 385, 854 硬體規格6.6吋 720 * 1600 pixel DPR 1.875 有合喔
+
+screen.availWidth availHeight 真正可用的範圍是 385, 854
+ios availWidth 是 375 devicePixelRatio 是 2 ，視網膜monitor
+    -->

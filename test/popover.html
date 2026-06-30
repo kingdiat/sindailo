@@ -1,0 +1,21 @@
+<html>
+<meta charset="utf8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<body style="font-size: 2em">
+<div popover id="menu">倉頡輸入法是中介軟體，徛佇作業系統佮應用程式中央。齒盤送出硬體訊號，由中介軟體解說作用，會使送出英文、日本平假名、注音、漢字等。本程式是練習程式，毋是中介軟體，只收齒盤字母轉換輸出倉頡字根，是真好理解軟體體系的入門程式。若無實體齒盤，本程式無法度運作。
+</div>
+<!--button popovertarget="menu" popovertargetaction='toggle'>開啟</button-->
+<script>
+function isPopoverOpen(el) {
+  return el.matches(':popover-open');
+}
+
+const p = document.getElementById('menu');
+p.showPopover();
+
+p.addEventListener('toggle', (event) => {
+  if (!isPopoverOpen(p))
+    location.href = "https://zhangkeyinfreecyc.appspot.com";
+});
+</script>
+</body>

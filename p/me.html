@@ -1,0 +1,48 @@
+<html>
+<head>
+    <meta name="viewport" content="width=device-width">
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.2/p5.js"></script>
+</head>
+<body>
+<script>
+let img; let state = 1;
+let startX = 0, startY = 0;
+let mouseIsDown = false;
+//let width = 600, height = 600;
+function preload() {
+    img = loadImage("../清江名片.png");
+}
+function setup() {
+    width = document.body.clientWidth;
+    createCanvas(width, width * 5 / 9);
+    topLayer = createGraphics(width, height);
+    topLayer.background(200);
+    topLayer.textSize(50);
+    topLayer.textAlign(CENTER);
+    topLayer.text("SCRATCH ME", width/2, height/2);
+    topLayer.strokeWeight(40);
+    topLayer.blendMode(REMOVE);
+}
+
+function draw() {
+    //background(255,255,255,255);
+    background(250, 255);
+    image(img, 0, 0, width, width*5/9);
+    if ( mouseIsPressed ) { // 按住滑鼠左/右鍵時
+        topLayer.line(pmouseX, pmouseY, mouseX, mouseY);
+    }
+    image(topLayer, 0, 0);
+
+}
+
+function mouseReleased() {
+    startX = 0; startY = 0;
+    if (state == 0) state = 1;
+    else state = 0;
+    console.log(width);
+}
+
+</script>
+</body>
+</html>

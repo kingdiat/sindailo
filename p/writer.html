@@ -1,0 +1,96 @@
+<html>
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.2/p5.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pca-js@1.0.0/pca.min.js"></script>
+</head>
+<body>
+<script>
+function preload() {
+    var touchStartHandler = function(e) {
+    };
+    var touchMoveHandler = function(e) {
+        e.preventDefault();
+    };
+    document.addEventListener('touchstart', touchStartHandler, false);
+    document.addEventListener('touchmove', touchMoveHandler, {passive:false});
+}
+
+let canvas; let gview; let garea;
+let img; let button; let btnEnd; var count = 0;
+let w = document.body.offsetWidth;
+let h = document.body.offsetHeight * 0.9;
+let prevX = 0; let prevY = 0;
+
+function initGarea() {
+    garea.background(255);
+    garea.strokeWeight(5);
+    garea.stroke(240);
+    for (let j=1; j<4; j++) {
+        garea.line(0, j*h/4, w, j*h/4);
+    }
+    image(garea, w/2, 0);
+}
+
+function copyGarea() {
+    copygh(garea, gview); //先copy才閣清掉
+    image(gview, 0, 0);
+    initGarea();
+}
+
+function mkfile() {
+    alert("mkfile");
+}
+
+function setup() {
+  canvas = createCanvas(w, h);
+  gview = createGraphics(w/2, h);
+  garea = createGraphics(w/2, h);
+
+  //img = loadImage('i/a2.png');
+  gview.background(255);
+  image(gview, 0, 0);
+  initGarea();
+
+  button = createButton("好矣");
+  button.position(w/2+6, h+6);
+  button.size(w/4, h/9);
+  button.style("font-size", "48px");
+  button.mousePressed(copyGarea);
+
+  btnEnd = createButton("結束");
+  btnEnd.position(w*3/4+6, h+6);
+  btnEnd.size(w/4, h/9);
+  btnEnd.style("font-size", "48px");
+  btnEnd.mousePressed(mkfile);
+}
+
+function copygh(srcg, targ) { // %4 每4个回復
+    let stx = Math.floor((count%9)/3) * w/6; let sty = count %3 * h/3; //懸度一半，闊度4分1
+    targ.copy(srcg, 0, 0, srcg.width, srcg.height, stx, sty, targ.width/3, targ.height/3);
+    count++;
+}
+
+function dot2Gdot(x) {
+    return x - w/2;
+}
+
+function draw() {
+    if ( mouseIsPressed ) { // 按住滑鼠左/右鍵時
+        if (prevX==0 && prevY==0) {
+            prevX = mouseX; prevY = mouseY;
+        }
+        garea.strokeWeight(8);
+        garea.stroke(176, 90, 8);
+        garea.line(dot2Gdot(prevX), prevY, dot2Gdot(mouseX), mouseY); // 繪製圓圈 ellipse( 【x軸】, 【y軸】, 【寬度】, 【高度】 )
+        prevX = mouseX; prevY = mouseY;
+        image(garea, w/2, 0); image(gview, 0, 0);
+    }
+    else {
+        prevX = 0; prevY = 0;
+    }
+}
+
+</script>
+</body>
+</html>

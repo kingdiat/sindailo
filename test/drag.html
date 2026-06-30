@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drag and Drop Example</title>
+  <style>
+    #dragItem {
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      background-color: lightblue;
+      text-align: center;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .dropZone {
+      position: absolute;
+      top: 400px;
+      width: 100px;
+      height: 100px;
+      border: 1px;
+      border-color: lightblue;
+      background-color: lightgray;
+      text-align: center;
+    }
+
+    #dropZone.over {
+      background-color: lightgreen;
+      border-color: green;
+    }
+  </style>
+</head>
+<body>
+<div style="color: orange; text-align: center; font-size:1.5em;">來耍入音二調hkpt分辨</div>
+<div id="dropZone"></div>
+<div id="dragItem" style="z-index:10; font-size:60px; color: blue;" draggable="true">骨</div>
+
+<script>
+function detectMobileOS() {
+  const ua = navigator.userAgent || navigator.vendor || window.opera;
+  if (/android/i.test(ua)) {
+    return "Android";
+  }
+  if (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) {
+    return "iOS";
+  }
+  return "other";
+}
+
+if (detectMobileOS() === 'iOS') {
+    window.open('iosdrag.html', '_blank');
+}
+
+function random_word() {
+    const length = Object.keys(wordList).length;
+    let ran = Math.floor(Math.random()*length);
+    let key = Object.keys(wordList)[ran];
+    let val = Object.values(wordList)[ran];
+    delete wordList[key];
+    return { [key]: val };
+}
+
+const soundFiles = ['../voice/success.mp3', '../voice/failed.mp3'];
+const audioArray = [];
+soundFiles.forEach((src) => {
+    const audio = new Audio(src);
+    audioArray.push(audio);
+});
+
+
+const dragItem = document.querySelector('#dragItem');
+const obj = document.createElement('div');
+obj.classList.add("dropZone");
+
+let cssobj = [];
+for (let j=0; j<8; j++) {
+    cssobj.push(obj.cloneNode(true));
+}
+const width = document.documentElement.clientWidth;
+const wordList = {
+爍:'4h', 覕:'4h', 欲:'4h',
+國:'4k', 刻:'4k', 北:'4k', 角:'4k',
+答:'4p', 翕:'4p', 壓:'4p',
+斡:'4t', 骨:'4t', 鬱:'4t', 捌:'4t', 哲:'4t',
+踅:'8h', 煠:'8h', 踏:'8h', 襪:'8h',
+噗:'8k', 縛:'8k', 鱷:'8k',
+沓:'8p', 粒:'8p', 捔:'8k', 劇:'8k',
+直:'8t', 滑:'8t', 術:'8t', 掘:'8t' };
+
+var ran_word = random_word(); dragItem.textContent = Object.keys(ran_word)[0];
+var backColor = new Array(8).fill('lightgray');
+for (let j=0; j<8; j++) {
+    cssobj[j].hidden = false;
+    cssobj[j].style.fontSize = '1.5em';
+    cssobj[j].style.color = 'green';
+    cssobj[j].style.border = '1px dashed';
+    cssobj[j].style.borderColor = 'blue';
+    cssobj[j].style.top = (100+150*Math.floor(j/2)).toString()+'px';
+    cssobj[j].style.verticalAlign = 'middle';
+    if (j%2==1) {
+        cssobj[j].textContent = 8;
+        cssobj[j].style.left = (width-101).toString()+'px';
+    }
+    else {
+        cssobj[j].textContent = 4;
+    }
+    let hkpt = Math.floor(j/2);
+    switch (hkpt) {
+        case 0: cssobj[j].textContent += 'h'; break;
+        case 1: cssobj[j].textContent += 'k'; break;
+        case 2: cssobj[j].textContent += 'p'; break;
+        case 3: cssobj[j].textContent += 't'; break;
+    }
+    document.body.append(cssobj[j]);
+    cssobj[j].addEventListener("dragover", (e) => {
+      e.preventDefault();
+      cssobj[j].style.backgroundColor = 'lightgreen';
+    });
+    cssobj[j].addEventListener("dragleave", (e) => {
+      e.preventDefault();
+      cssobj[j].style.backgroundColor = backColor[j];
+    });
+    cssobj[j].addEventListener("drop", (e) => {
+      e.preventDefault();
+      let val = Object.values(ran_word)[0];
+      if (cssobj[j].textContent === val) {
+          audioArray[0].play();
+          ran_word = random_word();
+          if (Object.values(ran_word)[0] == undefined) {
+              console.log("end");
+              dragItem.hidden = true;
+          }
+          else {
+              dragItem.textContent = Object.keys(ran_word)[0];
+              cssobj[j].backgroundColor = 'lightgreen';
+              backColor[j] = 'lightgreen';
+          }
+      }
+      else {
+          audioArray[1].play();
+          cssobj[j].style.backgroundColor = 'red';
+          backColor[j] = 'red';
+      }
+    });
+}
+let isDragging = false;
+let startX = 0, startY = 0;
+dragItem.addEventListener('touchstart', (e)=> {
+    isDragging = true;
+    const touch = e.touches[0];
+    startX = touch.clientX - dragItem.offsetLeft;
+    startY = touch.clientY - dragItem.offsetTop;
+    console.log("touchstart");
+});
+dragItem.addEventListener('touchmove', (e)=>{
+    const touch = e.touches[0];
+    if (window.scrollY === 0 && touch.clientY > 0) {
+        e.preventDefault();
+    }
+    if (!isDragging) return;
+    const newLeft = touch.clientX - startX;
+    const newTop = touch.clientY - startY;
+    dragItem.style.left = `${newLeft}px`;
+    dragItem.style.top = `${newTop}px`;
+    dragItem.style.opacity = "0.5";
+});
+
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>錄音測試</title>
+</head>
+<body>
+    <button id="startBtn">開始錄音</button>
+    <button id="stopBtn" disabled>停止錄音</button>
+    <div id="audioList"></div>
+
+    <script>
+    let mediaRecorder;
+    let audioChunks = [];
+    let stream;
+
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const audioList = document.getElementById('audioList');
+
+    async function startRecording() {
+        try {
+            // 1. 請求權限
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+            // 2. 檢查支援格式
+            const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+                             ? 'audio/webm;codecs=opus'
+                             : 'audio/webm';
+
+            mediaRecorder = new MediaRecorder(stream, { mimeType });
+            audioChunks = [];
+
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    audioChunks.push(event.data);
+                }
+            };
+
+            mediaRecorder.onstop = () => {
+                const audioBlob = new Blob(audioChunks, { type: mimeType });
+                const audioUrl = URL.createObjectURL(audioBlob);
+
+                const audio = document.createElement('audio');
+                audio.controls = true;
+                audio.src = audioUrl;
+                audioList.appendChild(audio);
+
+                // 停止所有軌道以關閉麥克風圖示
+                stream.getTracks().forEach(track => track.stop());
+            };
+
+            // 建議每 1 秒收集一次資料片段，增加穩定性
+            mediaRecorder.start(1000);
+
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            console.log("錄音中...");
+
+        } catch (err) {
+            console.error("錄音失敗:", err);
+            alert("無法開啟麥克風: " + err.message);
+        }
+    }
+
+    function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            mediaRecorder.stop();
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            console.log("錄音結束");
+        }
+    }
+
+    startBtn.onclick = startRecording;
+    stopBtn.onclick = stopRecording;
+    </script>
+</body>
+</html>

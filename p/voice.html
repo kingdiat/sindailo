@@ -1,0 +1,163 @@
+<html>
+<meta charset='utf8'>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<head>
+<style>
+.popup {
+    position:absolute;
+    display: none;
+    width: 60%;
+    height: 30%;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #F5F5DC; /*beige rgb(0,0,0); /* Fallback color */
+    background-color: rgba(#F5F5DC,1.0); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.popup-content {
+  background-color: #fefefe;
+  padding: 30px;
+  font-size: 30px;
+  text-align: center;
+  border: 1px solid #888;
+  width: 80%; height: 40%;
+}
+
+</style>
+</head>
+<body>
+<div style='color:#8b4000; font-size: 1.5em; text-align:center;'>8音調聽力練習</div>
+<br><br>
+<center><audio id='voice' controls preload='auto'></audio></center>
+<audio id="au" src="../keyin.mp3" preload="auto"></audio>
+<br><br><br>
+<div id='modal' style='text-align: center; color: red; font-size: 100px;'></div>
+<canvas id='keys' style='position: absolute; border:1px solid #000000;'></canvas>
+<button id='chosen' onclick='hiddenWord()'>挑戰</button>
+<div id="popup" class="popup">
+    <p id="sel_text" style="font-size: 50px;color:red; text-align: center">錯誤</p>
+</div>
+<script>
+//變數區============================================================
+  //$ 被定義做jQuery的風格
+    let $ = function(id) { return document.getElementById(id); };
+    let ret_word;
+    let time_start = 0, time_temp = 0;
+    let error_count = 0;
+    let show = $('modal');
+//函式區============================================================
+    function playAudio() {
+        audio.play();
+    }
+
+    function cal_time() {
+        if (time_start == 0) time_start = (new Date()).getTime();
+        else time_temp = (new Date()).getTime();
+        return (time_temp - time_start);
+    }
+
+    function hiddenWord() {
+        show.style.display = 'none'; //無render，也就是無佔空間
+        //$('chosen').disabled = true;
+        $('chosen').style.display = 'none';
+    }
+
+    function random_word(word_arr) {
+        //let t = Math.round((cal_time()/1000 * 10)/10);
+        if (word_arr.length == 0) {  //了矣，無通選矣
+            show.style.display = 'block';  //為著挑戰無顯示拍開準備顯示結果。
+            let t = Math.round((cal_time()/1000 * 10)/10);
+            let str = "<span style='font-size:40px;";
+            if (error_count!==0) //有錯，內定紅色
+                str = str + "'>END(" + error_count+") ";
+            else  //無錯誤，綠色，
+		        str = str + "color:green;'>END ";
+            str = str + t + ' 秒' + "</span>";
+            show.innerHTML = str;
+        }
+        else {
+            let ran = Math.floor(Math.random() * word_arr.length);
+            let file = Object.values(sounds[ran])[0];
+            voice.src = '../voice/' + file + '.mp3';
+            //show.innerHTML = Object.values(word_arr[ran])[0];
+            show.textContent = Object.values(word_arr[ran])[0];
+            //console.log(Object.keys(word_arr[ran])[0]);
+            //console.log(Object.values(word_arr[ran])[0]);
+            ret_word = word_arr[ran];
+            let arr1 = word_arr.slice(0, ran);
+            let arr2 = word_arr.slice(ran+1);
+            words = arr1.concat(arr2);
+            sounds = sounds.slice(0, ran).concat(sounds.slice(ran+1));
+            //words = word_arr.slice(0, ran).concat(word_arr.slice(ran+1));
+            return ret_word;
+        }
+    }
+
+    function listener(event) {
+	    playAudio(); cal_time();
+        let rect = canvas.getBoundingClientRect();
+        let col = Math.floor((event.clientX - rect.left)/gridWidth);
+        let row = Math.floor((event.clientY - rect.top)/gridHeight);
+
+        //show.style.display = 'block';  //ret_word 已經有值
+	    if (Object.keys(ret_word)[0] == (col + 1)  && row == 1) {
+            ret_word = random_word(words);  //col 比表面字較小愛加1配合
+        }
+        else {
+            error_count++;
+            console.log("key error");
+            popup.style.display = 'block';
+        }
+    }
+
+//執行區============================================================
+//初次化========================
+    let sounds = [ {'1':'sai'}, {'2':'hoo2'}, {'3':'bpa3'}, {'4':'bpih'},
+            {'5':'kgau5'}, {'2':'kgau2'}, {'7':'chiunn7'}, {'8':'lok8'},
+                  {'1':'sann'}, {'2':'de2'}, {'3':'koo3'}, {'4':'kuah'},
+                  {'5':'lang5'}, {'2':'e2'}, {'7':'pinn7'}, {'8':'dit8'},
+                  {'1':'si'}, {'2':'si2'}, {'3':'si3'}, {'4':'sih'},
+                  {'5':'si5'}, {'2':'si2'},  {'7':'si7'}, {'8':'sit8'} ];
+
+    var words = [ {'1':'獅'}, {'2':'虎'}, {'3':'豹'}, {'4': '鱉'},
+                  {'5':'𤠣'}, {'2':'狗'}, {'7':'象'}, {'8':'鹿'},
+                  {'1':'衫'}, {'2':'短'}, {'3':'褲'}, {'4':'闊'},
+                  {'5':'人'}, {'2':'矮'}, {'7':'鼻'}, {'8':'直'},
+                   {'1':'詩'}, {'2':'始'}, {'3':'四'}, {'4':'爍'},
+                   {'5':'時'},  {'2':'死'}, {'7':'是'}, {'8':'翼'} ];
+
+    let canvas = $('keys');
+    const audio = $("au");
+    const voice = $('voice');
+    canvas.style.top = window.innerHeight*3/4;
+    canvas.style.left = 0; //內定是會 8 當作 0，所以先倒徒 0 pixels. 對稱
+    canvas.width = window.innerWidth;
+    let gridWidth = canvas.width/8;
+    canvas.height = window.innerHeight/4;
+    let gridHeight = canvas.height/4;
+
+    let img = new Image();
+    let ctx = canvas.getContext('2d');
+
+    for (let j=0; j<8; j++) {
+        let img = new Image();
+        img.src = '/keyboard/'+ (j+1) +'.png';
+        img.addEventListener('load', function() {
+            ctx.drawImage(img, j*gridWidth, gridHeight, gridWidth, gridHeight);
+        });
+    }
+
+    document.body.onclick = function(event) {
+      if (event.target == document.body) {
+          popup.style.display = "none";
+      }
+    }
+
+    canvas.addEventListener('mousedown', listener);
+    ret_word = random_word(words); //馬上隨機出字
+
+</script>
+</body>
+</html>

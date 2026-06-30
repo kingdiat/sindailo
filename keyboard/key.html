@@ -1,0 +1,60 @@
+<html>
+<meta charset='utf8'>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<head>
+<style>
+
+</style>
+</head>
+<body>
+<div style="position: absolute">
+<div id='modal'><img id='pop_img'></div>
+<canvas id='keys' style='position: absolute; border:1px solid #000000;'></canvas>
+</div>
+<script>  //$ 被定義做jQuery的風格
+    let $ = function(id) { return document.getElementById(id); };
+
+    let keys = [ ['2', '3', '5', '7', '8', '9', '2', '3'],
+                 ['bp', 'p', 'm', 'd', 't', 'n', 'l', 'kg'],
+                 ['k', 'h', 'ts', 'ch', 's', 'z', 'b', 'g'],
+                 ['ng', 'a', 'e', 'o', 'oo', 'i', 'u', 'n'] ];
+    let bppm = {'bp':'ㄅ','p':'ㄆ','m':'ㄇ','d':'ㄉ','t':'ㄊ','n':'ㄋ',
+                'l':'ㄌ','kg':'ㄍ','k':'ㄎ','h':'ㄏ','ts':'ㄗ','ch':'ㄘ',
+                's':'ㄙ','z':'ㄖ','b':'無','g':'鵝','ng':'ㄥ','a':'ㄚ',
+                'e':'ㄝ','o':'ㄜ','oo':'烏','i':'ㄧ','u':'ㄨ','ai':'ㄞ',
+                'au':'ㄠ','an':'ㄢ','ang':'ㄤ','ann':'餡'};
+    //let canvas = document.getElementById('keys');
+    let canvas = $('keys');
+    canvas.style.top = window.innerHeight*3/4;
+    canvas.width = window.innerWidth;
+    let gridWidth = canvas.width/8;
+    canvas.height = window.innerHeight/4;
+    let gridHeight = canvas.height/4;
+
+    canvas.addEventListener('mousedown', function(event) {
+        let rect = canvas.getBoundingClientRect();
+        let col = Math.floor((event.clientX - rect.left)/gridWidth);
+        let row = Math.floor((event.clientY - rect.top)/gridHeight);
+
+        let modal = $('modal');
+        let pop_img = $('pop_img');
+        modal.style.display = 'block';
+        pop_img.src = keys[row][col] + '.png';
+        //alert(window.innerHeight);
+    });
+
+    let ctx = canvas.getContext('2d');
+    for (let j=0; j<keys.length; j++) {
+        for (let k=0; k<8; k++) {
+            //ctx.strokeRect(k*gridWidth, j*gridHeight, gridWidth, gridHeight);
+            let img = new Image();
+            img.src = 'http://192.168.0.61:8000/'+keys[j][k]+'.png';
+            img.addEventListener('load', function() {
+                ctx.drawImage(img, k*gridWidth, j*gridHeight, gridWidth, gridHeight);
+            });
+        }
+    }
+
+</script>
+</body>
+</html>

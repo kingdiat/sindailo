@@ -1,0 +1,69 @@
+<meta charset="utf8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<div style="color:red; text-align:center; font-size:40px;">這 馬 時 間 [<span style="color:blue">5進位</span>]</div>
+<canvas id="myCanvas" width="400" height="500"></canvas>
+<script>
+const canvas = document.getElementById('myCanvas');
+const ctx = canvas.getContext('2d');
+const browserWidth = window.innerWidth;
+const browserHeight = window.innerHeight;
+const color = ['purple', '#cc6600', '#00cc00'];
+canvas.width = browserWidth;
+canvas.height = browserHeight - 100;
+
+function draw5Height(ypos, two, one, zero) {
+    ctx.fillStyle = color[ypos];  //xpos 排順是時，分，秒
+    ctx.font = "30px Arial";
+    ctx.fillRect(70, 200+ypos*200 - two*35, 90, two*35 );
+    if (two == 0 && ypos==0);
+    else ctx.fillText(two, 100, 230+ypos*200);
+    ctx.fillRect(170, 200+ypos*200 - one*35, 90, one*35);
+    ctx.fillText(one, 200, 230+ypos*200);
+    ctx.fillRect(270, 200+ypos*200 - zero*35, 90, zero*35);
+    ctx.fillText(zero, 300, 230+ypos*200);
+}
+
+function paint(arr) {
+   // bit two, one, zero
+  for (let j=0; j<=2; j++) {
+    let val = arr.pop(); //掠出秒、紲落分、上尾時
+    let zero = val % 5;
+    let one = Math.floor(val/5);
+    let two = 0;
+    if (one > 4) {
+      two = Math.floor(one/5);
+      one = one % 5;
+    }
+    draw5Height((2-j), two, one, zero);
+  }
+}
+
+
+
+function timeHMS() {  //取得時分秒入去陣列
+    let time = [];
+    let now = new Date();
+    time.push(now.getHours());
+    time.push(now.getMinutes());
+    time.push(now.getSeconds());
+    return time;
+}
+
+function drawBarChart() {
+    // 1. 清空畫布
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(54, 162, 235, 0.7)';
+
+    paint(timeHMS());
+        ctx.fillStyle = '#333';
+	ctx.font = "40px Arial";
+    ctx.fillText('時', 10,  180);
+    ctx.fillText('分', 10,  380);
+    ctx.fillText('秒', 10,  580);
+
+    requestAnimationFrame(drawBarChart);
+}
+
+// 啟動動畫
+drawBarChart();
+</script>

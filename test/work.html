@@ -1,0 +1,45 @@
+<html>
+<meta charset='utf8'>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style type="text/css">
+.pbar {
+  position: relative;
+  text-align: center;
+  height: 20px;
+  width: 100%;
+}
+
+.pbar .text {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: red;
+  width: 100%;
+  line-height: 20px;
+  z-index: 10;
+}
+
+.pbar .bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 20px;
+  background-color: green;
+}
+</style>
+<script>
+  const worker = new Worker('worker.js')
+  worker.postMessage('Hello I am main thread.')
+worker.postMessage('timer')
+  worker.onmessage = function(event) {
+    console.log('Message from worker:', event.data)
+  }
+</script>
+<body>
+<div class='pbar'>
+  <div class='text bar'>03:00</div>
+  <div class='bar'></div>
+</div>
+  waiting for worker
+</body>
+</html>

@@ -1,0 +1,90 @@
+<head>
+<meta charset="utf8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+input, button {
+    flex-direction: column;
+    font-size: inherit;
+    width: 70%;
+}
+.panel {
+  background-color: lightyellow;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 1.2s ease;
+  width: 90%;
+  text-align: center;
+}
+.panel.open {
+    max-height:300px;
+}
+</style>
+</head>
+<body style="place-items: center; background-color:#ffffff; color:blue;text-align:center;
+  font-size:2em">
+<br>
+<div>10進位到5進位檢查</div><br>
+<div id="basicinfo" class="panel" width=90% style="color:green; align:center;">5進位是入門AI的資訊第一課，你看遐濟廣告叫你按怎學，對基礎數學應用開始就著。
+<div style="color: red;">二格攏愛有資料</div>
+</div>
+<br>
+<form id="form" action="/submit" method="post">
+<input id="limit-09" type="text" placeholder="0~9的數字" inputmode="numeric"></input>
+<br><br>
+<input id="limit-04" type="text" placeholder="上濟0~4的數字" inputmode="numeric"></input>
+<br><br>
+<button id="btn" type="submit">驗證答案</button>
+</form>
+<div></div>
+
+<script>
+const ten = document.getElementById("limit-09");
+ten.addEventListener("input", ()=>{
+    ten.value = ten.value.replace(/[^0-9]/g, "")
+    .slice(0, 4);
+});
+const five = document.getElementById("limit-04");
+five.addEventListener("input", ()=>{
+    five.value = five.value.replace(/[^0-4]/g, "");
+});
+const form = document.getElementById("form");
+form.addEventListener("submit", (e)=>{
+    const div = document.getElementById("basicinfo");
+    e.preventDefault();
+    const data = new FormData(form);
+    if (ten.value == "" || five.value == "") {  //真複雜的null, "", undefined
+        div.classList.add("open");
+
+    }
+    else {
+      if (toTen(five.value) == ten.value) {
+        const info = document.getElementById("basicinfo").innerHTML = "程度袂䆀，向8進位行，入去記憶體內底才有法度摸AI。";
+        div.style.color = "green";
+        div.classList.add("open");
+      }
+      else {
+        const info = document.getElementById("basicinfo").innerHTML = "加練幾遍啊，5進位若袂曉，毋通想欲行AI這條路。";
+        div.style.color = "red";
+        div.classList.add("open");
+      }
+    }
+    setTimeout(()=>{
+        div.classList.remove("open");
+    }, 9000);
+});
+
+
+
+function check5carry(ten, five) {
+
+  if (true) return true;
+  else return false;
+}
+
+function toTen(five) {
+  if (five<5) return five;
+  else return toTen(Math.floor(five/10))*5 + five%10;
+}
+
+</script>
+<br>

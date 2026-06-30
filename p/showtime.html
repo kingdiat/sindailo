@@ -1,0 +1,184 @@
+<html>
+<meta charset='utf8'>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<head>
+<style>
+.popup {
+    position:absolute;
+    display: none;
+    width: 60%;
+    height: 30%;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #F5F5DC; /*beige rgb(0,0,0); /* Fallback color */
+    background-color: rgba(#F5F5DC,1.0); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.popup-content {
+  background-color: #fefefe;
+  padding: 30px;
+  font-size: 30px;
+  text-align: center;
+  border: 1px solid #888;
+  width: 80%; height: 40%;
+}
+
+</style>
+</head>
+<body>
+<div style='color:#8b4000; font-size: 1.5em; text-align:center;'>ㄅㄆㄇ佮英文字母對照練習</div>
+<audio id="au" src="keyin.mp3" preload="auto"></audio>
+<br><br><br><br><br>
+<div><span id="status" style='color:green'></span><span style="color:blue">/20</span></div>
+<div id='modal' style='text-align: center; color: red; font-size: 100px;'></div>
+<!--canvas id='keys' style='position: absolute; border:1px solid #000000;'></canvas-->
+<canvas id='keys' style='position: absolute; border:1px solid #000000;'></canvas>
+
+<div id="popup" class="popup">
+    <p id="sel_text" style="font-size: 50px;color:red; text-align: center">錯誤</p>
+</div>
+<script>  //$ 被定義做jQuery的風格
+    let $ = function(id) { return document.getElementById(id); };
+    let check_arr = [];
+
+    function random_bppm() {
+        let keys_arr = Object.keys(bppm_c);
+        let sel = Math.floor(Math.random() * keys_arr.length);
+        let key = keys_arr[sel];
+
+        let show = $('modal');
+        if (key == undefined) {
+            let t = Math.round((cal_time()/1000 * 10)/10);
+            if (error_count!==0) {
+                show.innerHTML = "<span style='font-size: 40px'>END " + t + '秒'
+                             + "</span>";
+            }
+            else show.innerHTML = "<span style='font-size: 40px; color: green;'>END " + t + '秒'
+                         + "</span>";
+        }
+        else {
+            show.innerHTML = bppm_c[key];
+            return key;
+        }
+    }
+
+    let keys = [ ['2', '3', '5', '7', '8', '9', 'sub', 'en'],
+                 ['bp', 'p', 'm', 'd', 't', 'n', 'l', 'kg'],
+                 ['k', 'h', 'ts', 'ch', 's', 'z', 'b', 'g'],
+                 ['ng', 'a', 'e', 'o', 'oo', 'i', 'u', 'sp'] ];
+    let bppm = { 'bp':'ㄅ','p':'ㄆ','m':'ㄇ', 'sp': '空白',
+		'd':'ㄉ','t':'ㄊ','n':'ㄋ','l':'ㄌ','kg':'ㄍ',
+		'k':'ㄎ','h':'ㄏ','ts':'ㄗ','ch':'ㄘ','s':'ㄙ',
+		'z':'ㄖ','b':'無','g':'鵝','ng':'ㄥ','a':'ㄚ',
+		'e':'ㄝ','o':'ㄜ','oo':'烏','i':'ㄧ','u':'ㄨ'};
+		//'ai':'ㄞ', 'au':'ㄠ','an':'ㄢ','ang':'ㄤ','ann':'餡'};
+
+    let bppm_c = Object.assign({}, bppm);
+
+    let canvas = $('keys');
+    canvas.style.top = window.innerHeight*3/4;
+    canvas.style.left = 0; //內定是會 8 當作 0，所以先倒徒 0 pixels. 對稱
+    canvas.width = window.innerWidth;
+    let gridWidth = canvas.width/8;
+    canvas.height = window.innerHeight/4;
+    let gridHeight = canvas.height/4;
+
+    let ran = random_bppm();
+
+    var time_start = 0, time_temp = 0;
+    var error_count = 0;
+    var right_count = 2;
+
+    function cal_time() {
+        if (time_start == 0) time_start = (new Date()).getTime();
+        else time_temp = (new Date()).getTime();
+        return (time_temp - time_start);
+    }
+
+    const audio = document.getElementById("au");
+    function playAudio() {
+        audio.play();
+    }
+
+    var state=0;
+    var state_end = ran.length - 1;
+    let img = new Image();
+
+    function waitformini(minisec) {
+        return new Promise((resolve, reject) => {
+            setTimeout(()=> { resolve('success'); }, minisec);
+        });
+    }
+
+    async function loadimg(key, row, col) {
+        img.src = '/keyboard/rsp.png';
+        img.onload = function() {
+            ctx.drawImage(img, col*gridWidth, row*gridHeight, 
+		gridWidth, gridHeight);
+        };
+        result = await waitformini(200); console.log(result);
+        img.src = '/keyboard/' + key + '.png';
+        img.onload = function() {
+            ctx.drawImage(img, col*gridWidth, 
+		row*gridHeight, gridWidth, gridHeight);
+        };
+    }
+
+    function listener(event) {
+	playAudio();
+        cal_time(); //
+        let rect = canvas.getBoundingClientRect();
+        let col = Math.floor((event.clientX - rect.left)/gridWidth);
+        let row = Math.floor((event.clientY - rect.top)/gridHeight);
+        let modal = $('modal');
+        let pop_img = $('pop_img');
+        modal.style.display = 'block';
+        let key = keys[row][col];
+
+      $('status').innerHTML = right_count.toString();
+        loadimg(key, row, col);
+
+        if (key === 'en') window.open('/index1.html');
+        if (key === 'sub') window.open('/p/bppm1.html');
+	    else if (key === ran) {
+	    check_arr.push(error_count);
+            delete bppm_c[key];  //刪除一个
+            ran = random_bppm();
+        }
+        else if ( ran === undefined ) {
+            canvas.removeEventListener('mousedown', listener);
+	    if (check_arr[23] == error_count) alert('good'); //24个，包括空白
+	    else alert('bad');
+	}
+        else {
+            error_count++;
+            popup.style.display = "block"; //popup error block
+        }
+    }
+
+    canvas.addEventListener('mousedown', listener);
+
+    let ctx = canvas.getContext('2d');
+
+    for (let j=0; j<keys.length; j++) {
+        for (let k=0; k<8; k++) {
+            //ctx.strokeRect(k*gridWidth, j*gridHeight, gridWidth, gridHeight);
+            let img = new Image();
+            img.src = '/keyboard/'+keys[j][k]+'.png';
+            img.addEventListener('load', function() {
+                ctx.drawImage(img, k*gridWidth, j*gridHeight, gridWidth, gridHeight);
+            });
+        }
+    }
+
+    window.onclick = function(event) {
+      if (event.target == document.body) {
+          popup.style.display = "none";
+      }
+    }
+
+</script>
+</body>
+</html>

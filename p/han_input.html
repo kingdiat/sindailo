@@ -1,0 +1,80 @@
+<!doctype html>
+<head>
+<meta charset="utf-8">
+<title>一逝編輯器</title>
+<body onresize="setWidth()"><div id="surface">
+    <canvas id="myCanvas" width="800" height="600" style="border:1px solid #000000;"></canvas>
+<br><div style="text-align:center"><input id="keyin" style="text-align:center; width:400px"></input></div>
+<script>
+  var cv = document.getElementById("myCanvas");
+  var ctx = cv.getContext("2d");
+  var keyin = document.getElementById("keyin");
+  ctx.font = "300px Arial";
+
+  var cArr = new Array(); var cur = 0, front = 0;
+
+  function getString(start, end) {
+    var str = '';
+    for (var j = start; j < end; j++) {
+      str = str.concat(cArr[j]);
+    }
+    return str;
+  }
+
+  function setWidth() {
+      cv.width = window.innerWidth*3;
+      keyin.css("text-align","center");
+  }
+
+  function handleEvent(event) {
+      console.log(event.type + event.data)
+      ctx.fillText(event.data, 100, 350);
+  }
+  var inp = document.getElementById("keyin");
+  inp.addEventListener("compositionend", handleEvent);
+  document.write(window.innerWidth);
+
+  window.addEventListener('load', function() {
+      var surface = document.getElementById('surface'),
+          startX, startY, dist,
+          threshold = 150, //required min distance traveled to be considered swipe
+          allowedTime = 200, // maximum time allowed to travel that distance
+          elapsedTime, startTime；
+   
+      function handleswipe(isrightswipe){
+          if (isrightswipe)
+              surface.innerHTML = 'Congrats, you\'ve made a <span style="color:red">right swipe!</span>'
+          else{
+              surface.innerHTML = 'Condition for right swipe not met yet'
+          }
+      }
+   
+      surface.addEventListener('touchstart', function(e){
+          surface.innerHTML = ''
+          var touchobj = e.changedTouches[0]
+          dist = 0
+          startX = touchobj.pageX
+          startY = touchobj.pageY
+          startTime = new Date().getTime() // record time when finger first makes contact with surface
+          e.preventDefault()
+      }, false)
+   
+      surface.addEventListener('touchmove', function(e){
+          e.preventDefault() // prevent scrolling when inside DIV
+      }, false)
+   
+      surface.addEventListener('touchend', function(e){
+          var touchobj = e.changedTouches[0]
+          dist = touchobj.pageX - startX
+          elapsedTime = new Date().getTime() - startTime
+          var swiperightBol = (elapsedTime <= allowedTime && dist >= threshold && Math.abs(touchobj.pageY - startY) <= 100)
+          handleswipe(swiperightBol)
+          e.preventDefault()
+      }, false)
+   
+  }, false)
+
+  </script>
+</div>
+</body>
+</html>

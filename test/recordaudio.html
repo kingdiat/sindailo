@@ -1,0 +1,75 @@
+<html>
+<meta charset="utf8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<head>
+<title>Browser Recorder</title>
+<style>
+html { font-size: 125%; }
+button {
+    font-size:2rem;
+}
+</style>
+</head>
+<body style="color: darkgreen; font-size: 2em;">
+<div>javascript是佇browser內面執行吔，原始碼看會著，愛捌是入門AI的基本工課。</div>
+<button id="start">開始錄音</button>
+<button id="stop" disabled>停止錄音</button>
+<a id="download" style="display:none;">下載錄音</a>
+<audio id='audio'></audio>
+<button id='btn' onclick='playAudio()' disabled>播放錄音</button>
+<script>
+if (MediaRecorder.isTypeSupported('audio/webm') == true) {
+    alert('你的手機有支援本錄音');
+}
+else alert('歹勢，你的手機無法度佇遮錄音。');
+let mediaRecorder;
+let audioChunks = [];
+let url;
+let start = document.getElementById("start");
+start.onclick = async () => {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  document.getElementById('stop').disabled = false;
+  start.disabled = true;
+  mediaRecorder = new MediaRecorder(stream);
+  mediaRecorder.ondataavailable = e => {
+    audioChunks.push(e.data);
+  };
+
+  mediaRecorder.onstop = () => {
+    const blob = new Blob(audioChunks, { type: "audio/webm" });
+    url = URL.createObjectURL(blob);
+/*
+    fetch("/upload", {
+      method: "POST",
+      body: blob,
+      headers: {
+        "Content-Type": "audio/webm"
+      }
+    });
+    */
+    const a = document.getElementById("download");
+    a.href = url;
+    a.download = "record.webm";
+    a.style.display = "block";
+    a.textContent = "下載錄音";
+    document.getElementById('btn').disabled = false;
+  };
+
+  mediaRecorder.start();
+  audioChunks = [];
+};
+
+function playAudio() {
+  const audio = document.getElementById('audio');
+  audio.src = url;
+  audio.load();
+  audio.play();
+};
+
+document.getElementById("stop").onclick = () => {
+  mediaRecorder.stop();
+};
+</script>
+
+</body>
+</html>

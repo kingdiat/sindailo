@@ -1,0 +1,191 @@
+<html>
+<meta charset="utf8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<!--link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous"-->
+<script>
+  function isMobileDevice() {
+    return /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent);
+  }
+  function isSafari() {
+    return /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  }
+  if (!isMobileDevice() && window.innerWidth > 500) {
+     if (isSafari() && window.innerWidth<700) {}  //675是上少的
+     else {		    
+       alert("請調整闊度做手機直囥方向");
+       console.log(window.innerWidth);
+     }
+  }
+
+</script>
+<head>
+  <title>新台羅.台灣</title>
+  <link rel="icon" href="icon-192x192.png" type="image/png">
+  <link rel="icon" href="icon-256x256.png">
+  <link rel="icon" href="icon-384x384.png">
+  <link rel="manifest" href="/manifest.json">
+</head>
+<style>
+.popover {
+  background-color: green !important;
+  opacity: 1 !important;
+}
+.popover-body {
+  font-size: 24px;
+}
+a { text-decoration: none; }
+a:visited { color: gray; }
+
+.logo {
+    position: fixed;
+    top:0px;
+    left:0px;
+    z-index:10;
+}
+.basic {
+    font-size: 32px;
+    color: #ccc;
+}
+.container {
+    display: flex;
+}
+.column {
+    flex: 1;
+    padding: 1px;
+}
+  .col-8c {
+    position: relative;
+    min-height: 1px;
+    color: green;
+    padding-right: 1px;
+    padding-left: 1px;
+  }
+  @media (max-width:600px) {
+    h1{
+      font-size: 32px;
+      color:blue;
+    }
+  }
+
+  hr {
+  border: 1px solid #ccc;
+  outline: #CCC solid 1px;
+  margin: auto;
+}
+
+</style>
+<body class="basic">
+<img src="sindailo_logo.png" class="logo" style="width:100%">
+<img src="sindailo_logo.png" style="width:100%; visibility:hidden;">
+<div class="container">
+
+<div class="column">
+	<a href="index2.html" style="text-align:center">以早秀面</a>｜<a href="article/褒哥.png">褒哥</a>
+</div>
+<div class="column">
+	<a href="hoian.png">𤆬路緣</a>｜<a href="article/sindailonochu.png">の厝</a>
+</div>
+<div class="column">
+<a href="voicesymbol.png">注音符號總表</a>
+</div>
+<div class="column">
+<a href="basic.html">ㄅㄆㄇ英文練習</a>
+</div>
+<div class="column">
+<a href="basic1.html">ㄅㄆㄇ複合音</a>
+</div>
+<div class="column">
+<a href="p/easynozip.html">１２５調練習</a>
+</div>
+<div class="column">
+<a href="p/37nozip.html">３７調練習</a>
+</div>
+<div class="column">
+<a href="p/nozip.html">非入音調練習</a>
+</div>
+</div>
+
+<hr>
+
+<div class="container">
+<div class="column">
+<a href="p/randdailo.html">華語有的調</a>
+</div>
+<div class="column">
+<a href="p/drag.html">入音２調４變化</a>
+</div>
+<div class="column">
+   <a href="p/voice.html">８音調聽力練習</a>
+</div>
+<div class="column">
+<a href="p/bppm1.html">３組８音調練習</a>
+</div>
+<div class="column">
+<a href="p/totaltest.html">嘉義鄉鎮名</a>
+</div>
+<div class="column">
+   <a href="mothertone.html">韻母加調號</a>
+</div>
+<div class="column">
+   <a href="ganbun/getpngfiles.php">定用諺文詞</a>
+</div>
+<div class="column">
+   <a href="article.html">網路好文章</a>
+</div>
+</div>
+<hr>
+<div class="container">
+<div class="column">
+  <a href="si/index.html">台文詩押韻的媠</a>
+</div>
+<div class="column">
+   <a href="writer.html">手寫畫圖</a>
+</div>
+<div class="column">
+<a href="randomnum.html">隨機出數字</a>
+</div>
+<div class="column">
+<a href="p/ditsia.html">橫寫轉直寫</a><br>
+</div>
+<div class="column">
+<a href="writer.html">手機小筆記</a>
+</div>
+<div class="column">
+<a href="https://zhangkeyinfreecyc.appspot.com">倉頡拍字練習</a>
+</div>
+<div class="column">
+	<a href="新舊台羅對照.html">新舊台羅對照</a>
+</div>
+<div class="column">
+	<a href="https://docs.google.com/forms/d/e/1FAIpQLSdCFJDUMJ3Sk4hi9f2XGPsRL51IsUsDc2FbB1YejD1ky_BSLQ/viewform?usp=sf_link">新台羅紹介服務</a>
+</div>
+
+<!--div class="column"><a href="https://docs.google.com/forms/u/0/d/e/1FAIpQLSffsTdifG43itNLJ-bqsLEGSkwVUqN-6Gw4imrLxquqnr9iuw/formResponse?pli=1"><span style='font-size:0.8em'>🔗</span>申請雲頂空間</a>
+</div-->
+</div>
+
+<hr>
+<div style="font-size: 0.7em">
+	<!--a href="https://sutian.moe.edu.tw"-->教育部台語站<!--/a--> [<a href="querydailo.html">揣發音</a>]<br>
+<div>
+	<a href="contribute.html">新台羅の家族</a><a href="tel:+886956686173">　<span style="font-size:0.7em; font-color:red;"> 📞</span>すぐ諮詢</a>
+<a href="https://lin.ee/gsMXtTm"><img src="/images/call2king.png" style="width:25%"></a>
+</div>
+<div style="text-align:right;">✉️ <a href="mailto:kingdiat@sindailo.tw">kingdiat@sindailo.tw</a>
+<a tabindex="0" class="btn btn-lg btn-success" role="button"
+  data-bs-toggle="popover"
+  data-bs-trigger="focus" title="新台羅.台灣"
+			  data-bs-content="本站雲頂空間由嘉義縣政府認證通過設立，提供台語認證通過者申請。">版權聲明</a></div>
+			  <div><!--a href="https://docs.google.com/forms/d/e/1FAIpQLSeio3wB57uLwQUuZYZs_ZxI35HJ1yBUcEI0wLdlSP6Sifjapw/viewform?fbzx=7989318294757855215">資訊教學添基本資料</a-->
+				  <a href="https://script.google.com/a/macros/go.edu.tw/s/AKfycbyWllrcUAZXNa37CfZMkhss49jKWWOnKjb1vwVR-Iqg6mkZ7Ggis19kPM7tPXfKRQkI/exec">驗@go.edu.tw口座(請用桌機/筆電)</a>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script>
+  var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'))
+  var popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
+    return new bootstrap.Popover(popoverTriggerEl)
+  })
+</script>
+</body>
+</html>

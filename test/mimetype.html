@@ -1,0 +1,35 @@
+<html>
+<meta charset="utf8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<head>
+<title>Browser Recorder</title>
+<style>
+html { font-size: 125%; }
+button {
+    font-size:2rem;
+}
+</style>
+</head>
+<body style="color: darkgreen; font-size: 2em;">
+<script>
+function getSupportedMimeType() {
+  const types = [
+    'audio/webm;codecs=opus',
+    'audio/webm',
+    'audio/mp4',
+    'audio/ogg;codecs=opus'
+  ];
+
+  for (const type of types) {
+    if (MediaRecorder.isTypeSupported(type)) {
+      return type;
+    }
+  }
+
+  return 'no supported type';
+}
+document.write(getSupportedMimeType());
+</script>
+
+</body>
+</html>

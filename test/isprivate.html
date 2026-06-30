@@ -1,0 +1,15 @@
+<script>
+  async function isPrivate() {
+    if (!navigator.storage || !navigator.storage.estimate) return null; // 無法判斷
+    try {
+      const { quota } = await navigator.storage.estimate();
+      // 閾值可調（不同版本有所差異）
+      return quota; // && quota < 10 * 1024 * 1024; // 若小於 ~120MB，可能在無痕
+    } catch (e) {
+      return null;
+    }
+  }
+
+  const re = isPrivate();
+  console.log(re);
+</script>

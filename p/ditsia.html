@@ -1,0 +1,157 @@
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+</head>
+<body style="font-size:1.3em; color: sienna;">
+<h1>新台羅直寫輸入</h1>
+<textarea id="mline" rows="10" style="width: 100%"></textarea><br>
+<button onclick="transpose()">轉換</button>
+輸入<input id="char" autofocus></input>
+
+<script>
+var char_c = document.getElementById("char");
+var string = ""; var count = 0;
+/*char_c.addEventListener('compositionstart', function(event) {
+    count++;
+    console.log(1);
+});
+char_c.addEventListener('compositionupdate', function(event) {
+    count++;
+    console.log(2);
+});*/
+char_c.addEventListener('compositionend', function(event) {
+    count++;
+    console.log(this.value);
+});
+/*char_c.addEventListener('input', function(event) {
+    count++;
+    if (this.value.length < count) {
+        alert(this.value);
+        count = 0;
+    }
+});*/
+
+//var lists = ["2S P", "ma fo", "today", "general not good", " space x ironmusk"];
+var input = document.getElementById("mline");
+var str = "";
+var lists = [];
+
+function digit(ch) {
+    const arr = ["０","１","２","３","４","５","６","７","８","９"];
+    return arr[parseInt(ch)];
+}
+
+
+function transpose() {
+    //lists.push(input.value);
+    var cols = Math.ceil(Math.sqrt(input.value.length/6))*3;
+    lists = str2CharList(input.value, cols);
+    tr_lists = transposeList(lists);
+
+    for (let j=0; j<tr_lists.length; j++) {
+        for (let k=0; k<tr_lists[j].length; k++) {
+            str += tr_lists[j][k]+" ";
+        }
+        str += '\n';
+    }
+    console.log(str);
+}
+
+var pre_char = '';
+
+input.addEventListener("keypress", function(event) {
+    /*if (event.key == "Enter") {
+        event.preventDefault();
+        if (pre_char == '\n') { pre_char = ''; }
+        else {
+            input.value = input.value + "\n";
+            pre_char = '\n';
+        }
+    }*/
+});
+
+function getMinmax(list) {
+    var col_n = list.length;
+    var row_m = list[0].length;
+    for (let j=0; j<col_n; j++) {
+        if (row_m < list[j].length) {
+            row_m = list[j].length;
+        }
+    }
+    return [col_n, row_m];
+}
+
+//字元雙維Array
+/*
+function toCharList(list) {
+    var t_list = new Array(list.length);
+    for (let i=0; i<list.length; i++) {
+        t_list[i] = new Array(list[i].length);
+        for (let j=0; j<list[i].length; j++) {
+let ch = list[i].charAt(j); //數字範圍
+t_list[i][j] = digit("5");
+//else t_list[i][j] = ch;
+        }
+    }
+    return t_list; //字串Array轉字元Array
+}*/
+
+function transposeList(list) {
+    var tr_l = new Array(getMinmax(list)[1]); //建立 Array
+    for (let j=0; j<tr_l.length; j++) { //建立 內部Array
+        tr_l[j] = new Array(getMinmax(list)[0]);
+    }
+
+    for (let j=0; j<tr_l.length; j++) {  //copy transpose data into Array
+        for (let k=0; k<tr_l[j].length; k++) {
+let ch = list[k][j];
+if (0<=parseInt(ch) && parseInt(ch)<=9) {
+    tr_l[j][k] = digit(ch);
+}
+else tr_l[j][k] = ch;
+            //tr_l[j][k] = list[k][j];
+            if (tr_l[j][k] == undefined) { //補空白佇無平齊的所在
+                tr_l[j][k] = '　';
+            }
+        }
+    }
+    return tr_l;
+}
+
+function str2CharList(str, line_len) {
+    var len = str.length; var line_count = 0;
+    var list = new Array(); list[0] = new Array();
+    var char_count = 0;
+    for (let j=0; j<len; j++) {
+        char_count++;
+        let ch = str.charAt(j);
+        if (ch == '\n') {}
+        else {
+            list[line_count].push(ch);
+        }
+        if (char_count >= line_len) {
+            line_count++;
+            char_count = 0;
+            list.push(new Array());
+        }
+    }
+    return list;
+}
+
+function canLeft(line, col) {
+    return (col > 0);
+}
+function canRight(line, col) {
+    return (col < max_col);
+}
+function canUp(line, col) {
+    return (line > 0);
+}
+function canDown(line, col) {
+    return (line < max_line);
+}
+
+</script>
+
+</html>
