@@ -1,0 +1,164 @@
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+    <meta http-equiv="EXPIRES" content="Fri, 28 Nov 2022 12:00:00 GMT">
+<style>
+body
+  {
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: 100%;
+  }
+
+
+#myGrid {
+    position: relative;
+    color: red;
+    font-size: 80px;
+    width:30px;
+    text-align: center;
+}
+.end {
+    height: 60%;
+    color: red;
+
+}
+.box {
+  position: relative;
+  height: 60%;
+  width: 80%;
+  display: inline-block;
+}
+.rotate {
+  animation-name: rotate-keyframe; /* 套用的 keyframe */
+  animation-duration: 3s;          /* 動畫持續時間 */
+  animation-iteration-count: infinite; /* 動畫播放次數 */
+  animation-timing-function: linear;   /* 影片加速速率 */
+}
+@keyframes rotate-keyframe {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+</style>
+<!--script src="https://unpkg.com/ag-grid-community/dist/ag-grid-community.min.js"></script-->
+</head>
+<body style="font-size:1.3em; color: sienna;">
+    <!--div style="text-align:center; font-size: 1.4em">新台羅拼音入門</div-->
+    <div id="myGrid" style="left:200;top:250"></div>
+    <div id="endarea" class="box"></div>
+    <div style="position: relative; top:60%">
+        <div style="color: green; text-align: center">例：呆 dai ↲。</div>
+        <div style="text-align:center"><input id="ans" type="text" placeholder="key in here" onkeydown="check()"></div>
+    </div>
+<script>
+    var tokens = [];    var residue = 0;
+    var loaded = false;
+    let reader = new FileReader(); var modal;
+    let ans = document.getElementById("ans");
+    let showarea = document.getElementById("myGrid");
+    var error = 0; var total = 0;
+    var myGrid = document.getElementById("myGrid");
+    var startX = 0; var startY = 0;
+
+var error_time = 0;
+    function check() {
+	    ans.placeholder = "";
+        if (event.keyCode == 32 || event.keyCode == 13) { //改空白輸入，刣掉下一字走出來的空白
+	    if (ans.value.substring(0,1)== " ") ans.value = ans.value.substring(1);
+            if (ans.value == tokens[sel+1]) { //加一是答案
+                tokens.splice(sel, 2);
+                residue --;  //選著矣，刣掉一个。
+                //sel = Math.floor(Math.random()* residue)*2;
+                sel = 0;
+                showarea.innerHTML = tokens[sel];
+                error_time = 0;
+            }
+            else {
+                error_time++;
+
+                error++;
+                if (error_time == 2) {prompt("正確： "+tokens[sel+1])}
+                else alert("錯誤 "+error_time +" 遍，閣一遍。");
+            }
+            ans.value = "";
+        }
+        if (residue == 0) {
+            showarea.innerHTML = "END";
+
+            endarea.style.fontSize = "30px";
+
+            endarea.innerHTML = "錯誤/攏總： "
+            + error + "/" + total + " 錯誤率：" + (error/total).toFixed(2);
+            return;
+        }
+    }
+
+    var sel;
+
+    fetch('https://sindailo.tw/p/alpha', {method: 'get', headers: { "Content-Type": "text/html; charset=UTF-8" }})
+    .then(function(response) {
+        return (response.text());
+    }).then(text=> {
+        tokens = text.split(/\n+/).filter(item=>item);
+        residue = Math.floor(tokens.length/2);
+        total = residue; //記錄起來，統計用
+        //document.getElementById('sel_file').innerHTML = file.name + " ["+residue+"个]";
+        //sel = Math.floor(Math.random() * residue) * 2;
+        sel = 0;
+        showarea.innerHTML = tokens[sel];
+    });
+
+    //document.getElementById("myGrid").style.top = "150px";
+
+    var touchStartHandler = function(e) {
+        //e.cancelable && e.preventDefault();
+        if (e.target == myGrid) {
+            //myGrid.style.top = "300px";
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        }
+    };
+    /*var touchEndHandler = function(e) {
+        myGrid.style.left = e.touches[0].clientX;
+        myGrid.style.top = e.touches[0].clientY;
+    };*/
+    var touchEndHandler = function(e) {
+	cellphone = true;
+        let diffX = e.changedTouches[0].clientX - startX;
+        let diffY = e.changedTouches[0].clientY - startY;
+        let left_str = myGrid.style.left;
+        let top_str = myGrid.style.top;
+        let left_num = parseInt(left_str.substring(0,left_str.length-2));
+        let top_num = parseInt(top_str.substring(0,top_str.length-2));
+        myGrid.style.left = (left_num + diffX).toString()+"px";
+        myGrid.style.top = (top_num + diffY).toString()+"px";
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+	//e.preventDefault();e.stopPrapagation();
+    };
+	var cellphone = false;
+    var clickHandler = function(e) {
+        if (cellphone) {
+	    cellphone = false; return;
+	}
+	if (e.target==ans) return;
+        myGrid.style.left = e.clientX-50;
+        myGrid.style.top = e.clientY-70;
+    };
+
+document.addEventListener('touchmove', function(evt) {
+    if (evt.touches.length > 1) {
+    	evt.preventDefault();
+    }
+}, false);
+//document.addEventListener('touchstart', touchStartHandler, false);
+//document.addEventListener('touchend', touchEndHandler, false);
+document.addEventListener('click', clickHandler, false);
+</script>
+
+</html>

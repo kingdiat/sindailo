@@ -1,0 +1,273 @@
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+    <meta http-equiv="EXPIRES" content="Fri, 28 Oct 2022 12:00:00 GMT">
+<style>
+html, body { -webkit-text-size-adjust: none; -moz-text-size-adjust: none;
+     -ms-text-size-adjust: none; text-size-adjust: none; }
+    span { color: blue; }
+    /* The Modal (background) */
+.modal {
+  display: none; /* Hidden by default */
+  position: fixed; /* Stay in place */
+  z-index: 1; /* Sit on top */
+  padding-top: 100px; /* Location of the box */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgb(0,0,0); /* Fallback color */
+  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.modal-content {
+  background-color: #fefefe;
+  padding: 30px;
+  font-size: 60px;
+  text-align: center;
+  border: 1px solid #888;
+  width: 80%; height: 40%;
+}
+
+/* The Close Button */
+.close {
+  color: #aaaaaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+  color: #000;
+  text-decoration: none;
+  cursor: pointer;
+}
+</style>
+<!--script src="https://unpkg.com/ag-grid-community/dist/ag-grid-community.min.js"></script-->
+<script>
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js')
+    .then(reg => console.log('sw.js registered!', reg))
+    .catch(err => console.log('Error!', err));
+}
+</script>
+</head>
+<body style="font-size:1.3em; color: sienna;">
+    <div style="text-align:center; font-size: 1.4em">新台羅隨機程式</div>
+    <div><label id="label" style="background-color:pink;color: teal;font-weight: 500;" for="file-uploader">
+            &nbsp;文字檔&nbsp;<input type="file" id="file-uploader" hidden accept="*"/></label>
+        <span id="sel_file"></span>
+        <span style="float: right;">
+            <input list="numbers" style="width:50px; height: 1.8em"
+                id="number" onselect="addsub()" onkeydown="choose()">
+            <datalist id="numbers">
+              <!--option value=10>
+              <option value=50-->
+            </datalist>
+            <button type="button" id="additem" onclick="addsub()">增減</button>
+        </span>
+    </div>
+    <div id="myGrid" style="height: 80%; width:100%;"></div>
+    <div style="text-align:center"><button id="rand" style="width:25%; height:10%"  onclick="select()">隨機一个</button></div>
+
+    <div id="myModal" class="modal"><div id="modal1" class="modal-content" onselectstart="return false"><span class="close">&raquo;</span><p id="sel_text" style="font-size: 60px;"> Some text</p></div></div>
+
+<script>
+    var tokens = [];    var residue = 0;
+    var loaded = false;
+    let reader = new FileReader(); var modal;
+
+    const fileUploader = document.querySelector('#file-uploader');
+    fileUploader.addEventListener('change', (e) => {
+      let file = e.target.files[0];
+      reader.onload = function() {
+          let data = event.target.result;
+          tokens = data.split(/\n+/).filter(item=>item);
+          residue = tokens.length;
+          document.getElementById('sel_file').innerHTML = file.name + " ["+residue+"个]";
+      }
+      reader.readAsText(file, 'utf-8'); loaded = true;
+      document.getElementById("number").disabled = true; //下2逝關 label dom element
+      //document.getElementById("label").style.visibility = "hidden";
+      document.getElementById("label").remove();
+    });
+
+    var p_text = document.getElementById("sel_text");
+    var size_str = p_text.style.fontSize;
+    var size = parseInt(size_str.substring(0, size_str.length-2));
+    var modal = document.getElementById("myModal");
+    var modal1 = document.getElementById("modal1");
+
+    function ckLocalStorage() {
+        var len = localStorage.length;
+        parent = document.getElementById("numbers");
+        for (let j=0; j<len; j++) {
+            let s = localStorage.getItem(localStorage.key(j));
+            parent.append(new Option(s));
+        }
+    }
+
+    ckLocalStorage();
+
+    function select() {
+        if (!loaded) { alert("猶未讀入檔案資料"); return; }
+        if (residue<=0) {
+            alert("無矣!"); return;
+        }
+        let sel = Math.floor(Math.random()* residue);
+        document.getElementById("sel_text").innerHTML = tokens[sel];
+        tokens.splice(sel, 1);
+        residue --;  //選著矣，刣掉一个。
+        modal = document.getElementById("myModal");
+        modal.style.display = "block";
+    }
+
+/*
+    const columnDefs = [
+      { field: "make" },
+      { field: "model" },
+      { field: "price" }
+    ];
+
+    // specify the data
+    const rowData = [
+      { make: "Toyota", model: "Celica", price: 35000 },
+      { make: "Ford", model: "Mondeo", price: 32000 },
+      { make: "Porsche", model: "Boxster", price: 72000 }
+    ];
+
+    // let the grid know which columns and what data to use
+    const gridOptions = {
+      columnDefs: columnDefs,
+      rowData: rowData
+    };
+
+    // setup the grid after the page has finished loading
+    document.addEventListener('DOMContentLoaded', () => {
+        const gridDiv = document.querySelector('#myGrid');
+        new agGrid.Grid(gridDiv, gridOptions);
+    });
+
+
+
+*/
+    // Get the <span> element that closes the modal
+    var span = document.getElementsByClassName("close")[0];
+    // When the user clicks on <span> (x), close the modal
+    span.onclick = function() {
+      modal.style.display = "none";
+    };
+
+    var print = false; var time_start = 0; var time_temp = 0;
+
+    modal1.onclick = function(evt) {
+        time_temp = (new Date()).getTime();
+        if (time_temp - time_start < 300) {
+            size = Math.floor(size*1.2);
+            p_text.style.fontSize = size;
+            print = false;
+        }
+        else {
+                print = true;
+                setTimeout(function() {
+                    if (print) {
+                        size = Math.floor(size*0.8);
+                        p_text.style.fontSize = size;
+                        print = false;
+                    }
+                }, 500);
+
+        }
+        time_start = time_temp;
+    };
+
+    modal1.ondblclick = function(evt) {
+        //size = Math.floor(size*2);
+        //p_text.style.fontSize = size;
+    }
+    // When the user clicks anywhere outside of the modal, close it
+    window.onclick = function(event) {
+      if (event.target == modal) {
+        modal.style.display = "none";
+      }
+  }
+
+    /*var touchStartHandler = function(e) {
+        e.cancelable && e.preventDefault();
+        e.stopPragation();
+        if (e.target == modal1) {
+            switch (e.touches.length) {
+                case 1:
+                    size = Math.floor(size*0.5, 0);
+                    p_text.style.fontSize = size;
+                    break;
+                case 2:
+                    size = Math.floor(size*1.2, 0);
+                    p_text.style.fontSize = size;
+                    break;
+            }
+        }
+    };
+    document.addEventListener('touchstart', touchStartHandler, false);*/
+
+    function addsub() {
+        var i, ele, node, parent;
+        var parent = document.getElementById("numbers");
+        var opt_num = document.getElementById("number");
+        var num = parseInt(opt_num.value);
+        if ( isNaN(num) ) { alert("愛是數字喔"); return; }
+        if (getList().includes(num)) {
+            var ch = parent.children;
+            var yes = confirm("這个數字有矣,欲刣掉項目嗎？");
+            if (yes) {
+                for (let j=0; j<ch.length; j++) {
+                    if (ch[j].value == num) {
+                        opt_num.value = "";
+                        ch[j].remove(); break;
+                    }
+                }
+                localStorage.removeItem(num);
+            }
+            return;
+        }
+
+        var ele = new Option(num);   //一逝抵頂懸3逝, create 等等
+        parent.insertBefore(ele, parent.firstChild);
+        document.getElementById("number").value = "";
+        localStorage.setItem(num.toString(), num.toString());
+    }
+
+    function getList() {
+        var list = [];
+        var parent = document.getElementById("numbers");
+        let children = parent.children;
+        for (let j=0; j<children.length; j++) {
+            list.push(parseInt(children[j].value));
+        }
+        return list;
+    }
+
+    function choose() {
+        if (event.keyCode == 13) {
+            document.getElementById("additem").disabled = true;
+            let count = document.getElementById("number").value;
+            for (let j=0; j<parseInt(count); j++) {
+                tokens.push(String(j+1));
+            }
+            loaded = true;
+            residue = tokens.length;
+            document.getElementById("number").disabled = true;
+            document.getElementById("file-uploader").disabled = true;
+            let label = document.getElementById("label").style.backgroundColor = 'gray';
+            document.getElementById('sel_file').innerHTML = " [攏總 "+residue+" 个]";
+        }
+    }
+
+
+</script>
+
+</html>

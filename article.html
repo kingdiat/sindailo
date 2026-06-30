@@ -1,0 +1,129 @@
+<html>
+<meta charset="utf8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<!--link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous"-->
+<script>
+  function isMobileDevice() {
+    return /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent);
+  }
+  function isSafari() {
+    return /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  }
+  if (!isMobileDevice() && window.innerWidth > 500) {
+     if (isSafari() && window.innerWidth<700) {}  //675是上少的
+     else {
+       //alert("請調整闊度做手機直囥方向");
+       console.log(window.innerWidth);
+     }
+  }
+
+</script>
+<head>
+	<title>新台羅.台灣</title>
+</head>
+<style>
+a { text-decoration: none; }
+a:visited { color: gray; }
+
+.logo {
+    position: fixed;
+    top:0px;
+    left:0px;
+    z-index:10;
+}
+.basic {
+    font-size: 32px;
+    color: #ccc;
+}
+.container {
+    display: flex;
+}
+.column {
+    flex: 1;
+    padding: 1px;
+}
+  .col-8c {
+    position: relative;
+    min-height: 1px;
+    color: green;
+    padding-right: 1px;
+    padding-left: 1px;
+  }
+  @media (max-width:600px) {
+    h1{
+      font-size: 32px;
+      color:blue;
+    }
+  }
+
+  hr {
+  border: 1px solid #ccc;
+  outline: #CCC solid 1px;
+  margin: auto;
+}
+
+</style>
+<body class="basic">
+<img src="sindailo_logo.png" class="logo" style="width:100%">
+<img src="sindailo_logo.png" style="width:100%; visibility:hidden;">
+<div class="container">
+<div class="column">
+    <a href="article/昨昏、昨日.html">昨昏 、昨日</a>
+</div>
+<div class="column">
+    <a href="article/ai.html">ＡＩ軟硬</a>
+</div>
+<div class="column">
+	<a href="article/zitsiam.html"> 二尖山頂</a>
+</div>
+<div class="column">
+<a href="article/00940.png">９４０看政治</a>
+</div>
+<div class="column">
+<a href="article/suibaiding.png">媠䆀𠕇冇</a>
+</div>
+<div class="column">
+<a href="article/toodau.png">塗豆馬鈴薯</a>
+</div>
+<div class="column">
+<a href="article/gookgai.png">誤解按怎來</a>
+</div>
+<div class="column">
+<a href="article/kongitkgi.png">孔乙己穿長衫</a>
+</div>
+</div>
+<hr>
+<div class="container">
+
+<div class="column">
+<a href="article/bokennlang.png">富士坑無坑人</a>
+</div>
+
+<div class="column">
+    <a href="article/面子工程富士坑.png">面子工程富士坑</a>
+</div>
+<div class="column">
+	<a href="article/動物農莊看伊朗.png">動物農莊</a>
+</div>
+<div class="column">
+    <a href="article/用手食物件無清氣.png">垃圾抑清氣</a>
+</div>
+<div class="column">
+<a href=""></a>
+</div>
+<div class="column">
+<a href=""></a>
+</div>
+<div class="column">
+<a href=""></a>
+</div>
+<div class="column">
+<a href=""></a>
+</div>
+</div>
+
+<hr>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>

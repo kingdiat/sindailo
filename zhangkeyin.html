@@ -1,0 +1,24 @@
+<html>
+<meta charset="utf8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<body style="font-size: 1.6em">
+<div popover id="menu">
+<img src="/images/usdollar.jpg" width='100%' onclick="playSound()">
+    輸入法是中介軟體，徛佇作業系統佮應用程式中央。齒盤送出硬體訊號，由中介軟體解說作用，會使送出英文、日本平假名、注音、漢字等。本練習程式，毋是中介軟體，收齒盤字母轉換輸出倉頡字根，目的是理解軟體體系兼漢字的媠。若無實體齒盤，本程式無法度運作。一節課時間內完成賞一箍。
+</div>
+
+<!--button popovertarget="menu" popovertargetaction='toggle'>開啟</button-->
+<script>
+function isPopoverOpen(el) {
+  return el.matches(':popover-open');
+}
+
+const p = document.getElementById('menu');
+p.showPopover();
+
+p.addEventListener('toggle', (event) => {
+  if (!isPopoverOpen(p))
+    location.href = "https://zhangkeyinfreecyc.appspot.com";
+});
+</script>
+</body>

@@ -1,0 +1,190 @@
+<html>
+<meta charset='utf8'>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<head>
+<style>
+.popup {
+    position:absolute;
+    display: none;
+    width: 60%;
+    height: 30%;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #F5F5DC; /*beige rgb(0,0,0); /* Fallback color */
+    background-color: rgba(#F5F5DC,1.0); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.popup-content {
+  background-color: #fefefe;
+  padding: 30px;
+  font-size: 30px;
+  text-align: center;
+  border: 1px solid #888;
+  width: 80%; height: 40%;
+}
+
+</style>
+</head>
+<body>
+<div style='color:#8b4000; font-size: 1.5em; text-align:center;'>ㄅㄆㄇ複合音練習</div>
+<audio id="au" src="../keyin.mp3" preload="auto"></audio>
+<br><br><br><br><br>
+<div id='modal' style='text-align: center; color: red; font-size: 100px;'></div>
+<!--canvas id='keys' style='position: absolute; border:1px solid #000000;'></canvas-->
+<canvas id='keys' style='position: absolute; border:1px solid #000000;'></canvas>
+
+<div id="popup" class="popup">
+    <p id="sel_text" style="font-size: 50px;color:red; text-align: center">錯誤</p>
+</div>
+<script>  //$ 被定義做jQuery的風格
+    let $ = function(id) { return document.getElementById(id); };
+
+    function cal_time() {
+        if (time_start == 0) time_start = (new Date()).getTime();
+        else time_temp = (new Date()).getTime();
+        return (time_temp - time_start);
+    }
+
+    function waitformini(minisec) {
+        return new Promise((resolve, reject) => {
+            setTimeout(()=> { resolve('success'); }, minisec);
+        });
+    }
+
+    async function loadimg(key, row, col) {
+        let img = new Image();
+        img.src = '/keyboard/rsp.png';
+        img.onload = function() {
+            ctx.drawImage(img, col*gridWidth, row*gridHeight,
+		                  gridWidth, gridHeight);
+        };
+        result = await waitformini(300); console.log(result);
+        img.src = '/keyboard/' + key + '.png';
+        img.onload = function() {
+            ctx.drawImage(img, col*gridWidth,
+		row*gridHeight, gridWidth, gridHeight);
+        };
+    }
+
+    let check_arr = [];
+    let ran_str;
+    let sel;
+    let show = $('modal');
+
+    function random_word() {
+        if (words_arr.length == 0) {  //了矣，無通選矣
+            //show.innerHTML = "END";
+            let t = Math.round((cal_time()/1000 * 10)/10);
+            if (error_count!==0) { //無錯誤，綠色，有錯，紅色
+                show.innerHTML = "<span style='font-size: 40px'>END " + t + '秒'
+                             + "</span>";
+            }
+            else show.innerHTML = "<span style='font-size: 40px; color: green;'>END " + t + '秒'
+                         + "</span>";
+        }
+        else {
+            sel = Math.floor(Math.random() * words_arr.length);
+            show.innerHTML = words[words_arr[sel]]; //words_arr 是拼字字元串, 做 key
+            ran_str = words_arr[sel];  //random word's string
+        }
+    }
+
+    let keys = [ ['2', '3', '5', '7', '8', '9', 'sub', 'en'],
+                 ['bp', 'p', 'm', 'd', 't', 'n', 'l', 'kg'],
+                 ['k', 'h', 'ts', 'ch', 's', 'z', 'b', 'g'],
+                 ['ng', 'a', 'e', 'o', 'oo', 'i', 'u', 'sp'] ];
+
+    let words = { 'in':'ㄧㄣ','ing':'ㄧㄥ','un':'ㄨㄣ', 'n': 'ㄣ',
+         		'an':'ㄢ','au':'ㄠ','ai':'ㄞ','ang':'ㄤ','ui':'ㄨㄧ',
+         		'uan':'ㄨㄢ','ua':'ㄨㄚ','ong':'ㄨㄥ','uai':'ㄨㄞ',
+         		'iu':'ㄧㄨ','ian':'ㄧㄢ','iau':'ㄧㄠ', 'ia':'ㄧㄚ' ,'uang':'ㄨㄤ','enn':'嬰','io':'腰',
+         		'inn':'院', 'im':'陰', 'ann':'餡'};
+    let words_arr = Object.keys(words);
+console.log("words_arr: " + words_arr.length);
+    let canvas = $('keys');
+    canvas.style.top = window.innerHeight*3/4;
+    canvas.style.left = 0; //內定是會 8 當作 0，所以先倒徒 0 pixels. 對稱
+    canvas.width = window.innerWidth;
+    let gridWidth = canvas.width/8;
+    canvas.height = window.innerHeight/4;
+    let gridHeight = canvas.height/4;
+
+    random_word();
+    let remainder_str = ran_str;
+    var time_start = 0, time_temp = 0;
+    var error_count = 0;
+
+    const audio = document.getElementById("au");
+    function playAudio() {
+	audio.play();
+    }
+
+    // ran_str 是傳回的拼字字元串，借用.
+    let syn_error = 0;
+    function listener(event) {
+	  playAudio();
+        let time_period = cal_time(); //
+        let rect = canvas.getBoundingClientRect();
+        let col = Math.floor((event.clientX - rect.left)/gridWidth);
+        let row = Math.floor((event.clientY - rect.top)/gridHeight);
+        let modal = $('modal');
+        modal.style.display = 'block';
+        let key = keys[row][col];
+loadimg(key, row, col);
+        if (key == remainder_str.substring(0, key.length)) {
+            console.log("next char.");
+            remainder_str = remainder_str.substring(key.length);
+        }
+        else if (key == 'sp' && remainder_str.length == 0) {
+            words_arr.splice(sel, 1); //對sel位置刣掉1个元素
+            delete words[ran_str];   //比較這二个刣法
+            random_word();
+            remainder_str = ran_str;
+        }
+        else {
+            if (ran_str == 'au' || ran_str == 'ai' || ran_str == 'ang') {
+		syn_error++;
+	    }
+	    if (syn_error >= 2) {  //logic order, two time's errors is 1
+                syn_error = 0; 
+		switch(ran_str) {
+                    case 'ai': alert('ㄞ=Yㄧ');break;
+		    case 'au': alert('ㄠ=ㄚㄨ');break;
+		    case 'ang': alert('ㄤ=ㄚㄥ');break;
+		}
+	    }
+            if (key=='u' && remainder_str.charAt(0)=='o') alert("因為歷史因素，這个音是唯一例外，成英語 long 刣掉 l 的發音。");
+            //error , word retry
+            error_count++; //記錄錯誤
+            remainder_str = ran_str;
+            console.log("error! retry it.");
+            popup.style.display = "block";
+        }
+	console.log('經過時間：' + Math.floor(time_period/1000));
+    }
+
+    canvas.addEventListener('mousedown', listener);
+    let ctx = canvas.getContext('2d');
+
+    for (let j=0; j<keys.length; j++) {
+        for (let k=0; k<8; k++) {
+            //ctx.strokeRect(k*gridWidth, j*gridHeight, gridWidth, gridHeight);
+            let img = new Image();
+            img.src = '/keyboard/'+keys[j][k]+'.png';
+            img.addEventListener('load', function() {
+                ctx.drawImage(img, k*gridWidth, j*gridHeight, gridWidth, gridHeight);
+            });
+        }
+    }
+
+    document.body.onclick = function(event) {
+      if (event.target == document.body) {
+          popup.style.display = "none";
+      }
+    }
+
+</script>
+</body>
+</html>

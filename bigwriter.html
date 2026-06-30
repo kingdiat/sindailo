@@ -1,0 +1,132 @@
+<html>
+<head>
+    <meta name="viewport" content="width=device-width">
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.2/p5.js"></script>
+</head>
+<body>
+<script>
+let mode = 3; //或 3
+let canvas; let gview; let garea;
+let img; let button; let btnEnd; var count = 0;
+let prevX = 0; let prevY = 0;
+let list = []; let w = 0; let h = 0; let ph = 0;
+
+function preload() {
+    w = Math.floor(document.body.offsetWidth, 0); //唯一變數，代表闊度。
+    h = Math.floor(document.body.offsetHeight, 0);
+    var touchStartHandler = function(e) { resetGarea(); };
+    var touchMoveHandler = function(e) { e.preventDefault(); };
+    document.addEventListener('touchmove', touchMoveHandler, {passive:false});
+}
+
+function setup() {
+    canvas = createCanvas(w, h);
+    stroke('red');
+    line(1, 0, 1, h);
+    line(w, 0, w, h);
+
+    ph = Math.floor(0.9*h, 0); //paint area height
+    canvas = createCanvas(w, ph);
+    gview = createGraphics(w, ph);
+    garea = createGraphics(w, ph);
+
+    gview.background(240);
+    image(gview, 0, 0);
+    resetGarea(); //已經有image指令佇內面了
+
+    button = createButton("好矣");
+    button.position(w/2+10, ph+10);
+    button.size(w/4, h*0.1);
+    button.style("font-size", "24px");
+    button.mousePressed(copyGarea);
+
+    btnEnd = createButton("結束");
+    btnEnd.position(w*3/4+10, ph+10);
+    btnEnd.size(w/4, h*0.1);
+    btnEnd.style("font-size", "24px");
+    btnEnd.mousePressed(concatGraph);
+}
+
+function dot2Gdot(x) {
+    return x - w/2;
+}
+
+function draw() {
+    if ( mouseIsPressed ) { // 按住滑鼠左/右鍵時
+        if (prevX==0 && prevY==0) {
+            prevX = mouseX; prevY = mouseY;
+        }
+        garea.strokeWeight(5);
+        garea.stroke(176, 90, 8);
+        garea.line(dot2Gdot(prevX), prevY, dot2Gdot(mouseX), mouseY); // 繪製圓圈 ellipse( 【x軸】, 【y軸】, 【寬度】, 【高度】 )
+        prevX = mouseX; prevY = mouseY;
+        image(garea, w/2, 0);
+    }
+    else {
+        prevX = 0; prevY = 0;
+    }
+}
+
+function resetGarea() {
+    garea.background(255);
+    garea.strokeWeight(1);
+    garea.stroke(240);
+    for (let j=1; j<4; j++) {
+        garea.line(0, j*ph/4, w, j*ph/4); //切4份
+    }
+    image(garea, w/2, 0);
+}
+
+function copyGarea() {
+    let buffer = createGraphics(garea.width, ph);
+    dup(garea, buffer);
+    zoomcopy(garea, gview); //本2逝顯示佇gview
+    image(gview, 0, 0);
+    list.push(buffer);  //先copy才閣清掉
+    count++;
+    resetGarea();
+}
+
+function concatGraph() {
+    let ww = w/2; let img;
+    if (count <= 4) {
+        img = createImage(count*ww, ph);
+        //前4逝免補空白逝
+        for (let j = 0; j < count; j++) {
+            img.copy(list[j], 0, 0, ww, ph, j*ww, 0, ww, ph);
+        }
+        image(img, 0, 0, ww, ph/count);
+
+    }
+    else if (count <= 8) {
+        let row = 2; let col = 4;
+        img = createImage(ww * col, ph * row);
+        for (let j=count; j<8; j++) { //先補空白
+            copyGarea();
+        }
+        for (let j=0; j<8; j++) {
+            img.copy(list[j], 0, 0, ww, ph, Math.floor(j/2)*ww, (j%2)*ph, ww, ph);
+        }
+
+        image(img, 0, 0, w, ph);
+    }
+    else if (count <= 18) {
+        let row = 3; let col = 6;
+        img = createImage(ww * col, ph * row);
+        for (let j=count; j < 18; j++) { //先補空白
+            copyGarea();
+        }
+        for (let j=0; j < 18; j++) {
+            img.copy(list[j], 0, 0, ww, ph, Math.floor(j/mode)*ww, (j%mode)*ph, ww, ph);
+        }
+        image(img, 0, 0, w, ph);
+    }
+
+    save(img, 'good day.jpg');
+}
+
+
+</script>
+</body>
+</html>

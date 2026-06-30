@@ -1,0 +1,185 @@
+<html>
+<meta charset='utf8'>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<head>
+<style>
+@keyframes blink {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.blinking-char {
+  animation: blink 1.5s infinite;
+}
+.popup {
+    position:absolute;
+    display: none;
+    width: 60%;
+    height: 30%;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #F5F5DC; /*beige rgb(0,0,0); /* Fallback color */
+    background-color: rgba(#F5F5DC,1.0); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.popup-content {
+  background-color: #fefefe;
+  padding: 30px;
+  font-size: 30px;
+  text-align: center;
+  border: 1px solid #888;
+  width: 80%; height: 40%;
+}
+
+</style>
+</head>
+<body>
+	<div style='color:#8b4000; font-size: 1.5em; text-align:center;'>韻母半韻母隨加調號</div>
+<div id='context' style='color:#7207AA; font-size:1.5em;'></div>
+<audio id="au" src="keyin.mp3" preload="auto"></audio>
+<br><br><br><br><br>
+<div id='modal' style='text-align: center; color: red; font-size: 100px;'></div>
+<canvas id='keys' style='position: absolute; border:1px solid #000000;'></canvas>
+
+<div id="popup" class="popup">
+    <p id="sel_text" style="font-size: 50px;color:red; text-align: center">錯誤</p>
+</div>
+<script>  //$ 被定義做jQuery的風格
+    let $ = function(id) { return document.getElementById(id); };
+    let KeyinArray = new Array();
+    let keys = [ ['2', '3', '5', '7', '8', '9', 'sub', 'en'],
+                 ['bp', 'p', 'm', 'd', 't', 'n', 'l', 'kg'],
+                 ['k', 'h', 'ts', 'ch', 's', 'z', 'b', 'g'],
+                 ['ng', 'a', 'e', 'o', 'oo', 'i', 'u', 'sp'] ];
+    let bppm = { 'bp':'ㄅ','p':'ㄆ','m':'ㄇ', 'sp': '空白',
+		'd':'ㄉ','t':'ㄊ','n':'ㄋ','l':'ㄌ','kg':'ㄍ',
+		'k':'ㄎ','h':'ㄏ','ts':'ㄗ','ch':'ㄘ','s':'ㄙ',
+		'z':'ㄖ','b':'無','g':'鵝','ng':'ㄥ','a':'ㄚ',
+		'e':'ㄝ','o':'ㄜ','oo':'烏','i':'ㄧ','u':'ㄨ'};
+  
+    var a = ["á", "à", "â", "ā", "a̍"],
+        e = ["é", "è", "ê", "ē", "e̍"],
+        o = ["ó", "ò", "ô", "ō", "o̍"],
+        oo = ["óo", "òo", "ôo", "ōo", "o̍o"],
+        i = ["í", "ì", "î", "ī", "i̍"],
+        u = ["ú", "ù", "û", "ū", "u̍"],
+        n = ["ń", "ǹ", "n̂", "n̄"],       //偷食步undefined，袂使有引號
+        ng = ["ńg", "ǹg", "n̂g", "n̄g"],
+        m = ["ḿ", undefined, "m̂", "m̄"];
+	var mother2array = {"a":a, "e":e, "o":o, "oo":oo, 
+			    "i":i, "u":u, "m":m, "n":n, "ng":ng};
+
+    let canvas = $('keys'); let context = $('context'); //囥拍入去的字
+    canvas.style.top = window.innerHeight*3/4;
+    canvas.style.left = 0; //內定是會 8 當作 0，所以先倒徒 0 pixels. 對稱
+    canvas.width = window.innerWidth;
+    let gridWidth = canvas.width/8;
+    canvas.height = window.innerHeight/4;
+    let gridHeight = canvas.height/4;
+    let tones = [2, 3, 5, 7, 8];
+
+    
+    function isTone(key) {
+       for (var j = 0; j < tones.length; j++) {
+          if (key == tones[j]) {
+             return true;
+          }
+       }
+       return false;
+    }
+
+    function display() {
+        let str = "";
+        for (let j=0; j<KeyinArray.length; j++)
+            str += KeyinArray[j];
+        context.innerHTML = str + "<span class='blinking-char'>|</span>";
+    }
+    const audio = document.getElementById("au");
+    function playAudio() {
+        audio.play();
+    }
+	
+    function appendTone() {
+        
+    }
+
+    let img = new Image();
+
+    async function loadimg(key, row, col) {
+        img.src = '/keyboard/rsp.png';
+        img.onload = function() {
+            ctx.drawImage(img, col*gridWidth, row*gridHeight,
+		gridWidth, gridHeight);
+        };
+        img.src = '/keyboard/' + key + '.png';
+        img.onload = function() {
+            ctx.drawImage(img, col*gridWidth,
+		    row*gridHeight, gridWidth, gridHeight);
+        };
+    }
+
+  const charkey2int = {'2': 0, '3': 1, '5': 2, '7': 3, '8': 4}; 
+    function listener(event) {
+	playAudio();
+        let rect = canvas.getBoundingClientRect();
+        let col = Math.floor((event.clientX - rect.left)/gridWidth);
+        let row = Math.floor((event.clientY - rect.top)/gridHeight);
+        let modal = $('modal');
+        let pop_img = $('pop_img');
+        modal.style.display = 'block';
+        let key = keys[row][col];
+        loadimg(key, row, col);
+        let top = KeyinArray.length - 1;  //毋免檢查top 0，因為若無物件下
+		               // 跤這逝topChar自然是undefined，判斷式袂入去
+	let topChar = KeyinArray[top];  //物件的key有a,..n無
+console.log(topChar);
+	if (isTone(key) && mother2array.hasOwnProperty(topChar)) { 
+	    let j = charkey2int[key];
+	    let mothercharArray = mother2array[topChar];  //n, ng 8聲調刣掉
+console.log("1"+mothercharArray);
+            if (mothercharArray === undefined) {
+		KeyinArray.push(key);
+console.log("2"+mothercharArray);
+	    }
+	    else { 
+console.log("3"+mothercharArray);   //無這聲調，直接加數字
+		if (mothercharArray[j] === undefined) KeyinArray.push(key);
+		else {     //規組換掉，例：ng7 變n̄g 
+		   KeyinArray.pop();
+		   KeyinArray.push(mothercharArray[j]);
+		}
+	    }
+	}
+        else if (key == "sp") KeyinArray.push(" ");
+	else if (key == "sub") KeyinArray.pop();
+        else if (key=="en") KeyinArray.push("<br>");
+	else { 
+				    KeyinArray.push(key);
+console.log("4"+key);
+	}
+	display();
+    }
+    canvas.addEventListener('mousedown', listener);
+    let ctx = canvas.getContext('2d');
+    for (let j=0; j<keys.length; j++) {
+        for (let k=0; k<8; k++) {
+            let img = new Image();
+            img.src = '/keyboard/'+keys[j][k]+'.png';
+            img.addEventListener('load', function() {
+                ctx.drawImage(img, k*gridWidth, j*gridHeight, gridWidth, gridHeight);
+            });
+        }
+    }
+
+    document.body.onclick = function(event) {
+      if (event.target == document.body) {
+          popup.style.display = "none";
+      }
+    }
+    display();
+</script>
+</body>
+</html>

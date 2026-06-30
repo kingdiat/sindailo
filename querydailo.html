@@ -1,0 +1,22 @@
+<html>
+<meta charset="utf8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+input {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
+</style>
+<body style="font-size: 1.2em">
+	<br><br><br><br>
+<center>
+  <form action="querymia.php" method="get">
+    <label> 台文字[限定一字]</label>
+    <input type="text" size="2" name="mia">
+    <button type="submit" class="btn btn-primary">揣台羅音</button>
+  </form>
+<br><br>
+<div id="newdailo"></div><br>
+<audio id="wav_href" controls src="<?php echo $wav_url; ?>"></audio>
+</center>
+
+</body>

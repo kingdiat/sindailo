@@ -1,0 +1,154 @@
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+    <meta http-equiv="EXPIRES" content="Fri, 28 Oct 2022 12:00:00 GMT">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<style>
+html, body { -webkit-text-size-adjust: none; -moz-text-size-adjust: none;
+     -ms-text-size-adjust: none; text-size-adjust: none; }
+    span { color: blue; }
+    /* The Modal (background) */
+.modal {
+      display: none; /* Hidden by default */
+      position: fixed; /* Stay in place */
+      z-index: 1; /* Sit on top */
+      padding-top: 200px; /* Location of the box */
+      left: 0;
+      top: 0;
+      text-align: center;
+      width: 100%; /* Full width */
+      height: 100%; /* Full height */
+      overflow: auto; /* Enable scroll if needed */
+}
+
+.modal-content {
+  position: relative;
+  display: block;
+  background-color: #000;
+  font-size: 100px;
+  border: 1px solid #888;
+  width: 80%;
+  margin: 0 auto;
+}
+
+.close {
+  color: #aaaaaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+  color: #000;
+  text-decoration: none;
+  cursor: pointer;
+}
+.container {
+    display: flex;
+}
+.column {
+    flex: 1;
+    padding: 1px;
+}
+</style>
+</head>
+<body style="font-size:1.3em; color: sienna;">
+<div style="text-align:center; font-size: 1.4em">新台羅隨機數字程式</div>
+<div class="container">
+    <div class="column" style="background: gray" >
+        <select id='repeat' class="form-select" onclick='repeat()'>
+            <option value=0 selected>無重複出現</option>
+            <option value=1>選過會重複</option>
+        </select>
+    </div>
+    <div class="column" style="background:lightgray">
+        <span style="float: right;">
+            上濟<input list="numbers" style="height: 1.8em;" size=2 placeholder=000
+                id="number" onkeydown="choose()">
+            <datalist id="numbers">
+                <option value=4>
+                <option value=12>
+                <option value=20>
+            </datalist>
+        </span>
+    </div>
+</div>
+<!-- next line span random number space -->
+<div id="myGrid" style="height: 70%; width:100%;"></div>
+<div style="text-align:center"><button id="rand" style="width:25%; height:10%"  onclick="select(repeat())">隨機一个</button></div>
+<div id="modal" class="modal">
+    <div class="modal-content" onselectstart="return false">
+        <span class="close"></span>
+        <p id="sel_text"></p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script>
+    //import {$} from './util/util.js';
+    function $(ele) {
+        return document.getElementById(ele);
+    }
+
+    function repeat() {
+        console.log("repeat down");
+        if ($('repeat').value == '0') {
+            console.log("touch 0");
+            return 0;
+        }
+        else {
+            console.log("no repeat");
+            return 1;
+        }
+    }
+
+    function select(rept) {
+        if (residue<=0) {
+            document.getElementById('rand').disabled = true;
+            alert("無矣!"); return;
+        }
+        let sel = Math.floor(Math.random()* residue);
+        $("sel_text").innerHTML = tokens[sel];
+
+        if (rept == false) { tokens.splice(sel, 1); residue --; }  //無重複，刣掉一个。
+            modal.style.display = "block";
+    }
+
+    function choose() {
+        if (event.keyCode == 13) {
+            let count = $("number").value;
+            for (let j=0; j<parseInt(count); j++) {
+                tokens.push(String(j+1));
+            }
+            residue = tokens.length;
+            $("number").disabled = true;
+            $("repeat").disabled = true;
+            $("number").style.color = "lightgray";
+            $("repeat").style.color = "lightgray";
+            //$('status').innerHTML = " [攏總 "+residue+" 个]";
+        }
+    }
+
+    var tokens = [];
+    var sel_text = $("sel_text");
+    var size_str = sel_text.style.fontSize;
+    var size = parseInt(size_str.substring(0, size_str.length-2));
+    var modal = $("modal");
+    let count = 0;
+    var print = false; var time_start = 0; var time_temp = 0;
+    var residue = 0;
+    var span = document.getElementsByClassName("close")[0];
+    span.onclick = function() {
+      modal.style.display = "none";
+    };
+
+    document.body.onclick = function(event) {
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+
+</script>
+</html>

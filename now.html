@@ -1,0 +1,152 @@
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+    <meta http-equiv="EXPIRES" content="Fri, 28 Oct 2022 12:00:00 GMT">
+<style>
+html, body { -webkit-text-size-adjust: none; -moz-text-size-adjust: none;
+     -ms-text-size-adjust: none; text-size-adjust: none; }
+    span { color: blue; }
+    /* The Modal (background) */
+.modal {
+  display: none; /* Hidden by default */
+  position: fixed; /* Stay in place */
+  z-index: 1; /* Sit on top */
+  padding-top: 100px; /* Location of the box */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgb(0,0,0); /* Fallback color */
+  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.modal-content {
+  background-color: #fefefe;
+  padding: 30px;
+  font-size: 60px;
+  text-align: center;
+  border: 1px solid #888;
+  width: 80%; height: 40%;
+}
+
+/* The Close Button */
+.close {
+  color: #aaaaaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+  color: #000;
+  text-decoration: none;
+  cursor: pointer;
+}
+</style>
+</head>
+<body style="font-size:1.3em; color: sienna;">
+    <div style="text-align:center; font-size: 1.4em">新台羅隨機程式</div>
+    <div>
+        <span style="float: right;">
+            <input list="numbers" style="width:50px; height: 1.8em"
+                id="number" onkeydown="choose()" placeholder=4>
+            <datalist id="numbers">
+                <option value=4>
+            </datalist>
+        </span>
+    </div>
+    <div id="myGrid" style="height: 80%; width:100%;"></div>
+    <div style="text-align:center"><button id="rand" style="width:25%; height:10%"  onclick="select()">隨機一个</button></div>
+    <div id="myModal" class="modal"><div id="modal1" class="modal-content" onselectstart="return false"><span class="close">&raquo;</span><p id="sel_text" style="font-size: 60px;"> Some text</p></div></div>
+
+<script>
+    var tokens = [];    var sel_num = 4;
+    var loaded = false;
+    var modal;
+
+    var p_text = document.getElementById("sel_text");
+    var size_str = p_text.style.fontSize;
+    var size = parseInt(size_str.substring(0, size_str.length-2));
+    var modal = document.getElementById("myModal");
+    var modal1 = document.getElementById("modal1");
+    let count = 4;
+    for (let j=0; j<count; j++) {
+        tokens.push(String(j+1));
+    }
+
+    function select() {
+        let sel = Math.floor(Math.random()* sel_num);
+        document.getElementById("sel_text").innerHTML = tokens[sel];
+        modal = document.getElementById("myModal");
+        modal.style.display = "block";
+    }
+
+    // Get the <span> element that closes the modal
+    var span = document.getElementsByClassName("close")[0];
+    // When the user clicks on <span> (x), close the modal
+    span.onclick = function() {
+      modal.style.display = "none";
+    };
+
+    var print = false; var time_start = 0; var time_temp = 0;
+
+    modal1.onclick = function(evt) {
+        time_temp = (new Date()).getTime();
+        if (time_temp - time_start < 300) {
+            size = Math.floor(size*1.2);
+            p_text.style.fontSize = size;
+            print = false;
+        }
+        else {
+                print = true;
+                setTimeout(function() {
+                    if (print) {
+                        size = Math.floor(size*0.8);
+                        p_text.style.fontSize = size;
+                        print = false;
+                    }
+                }, 500);
+
+        }
+        time_start = time_temp;
+    };
+
+    modal1.ondblclick = function(evt) {
+        //size = Math.floor(size*2);
+        //p_text.style.fontSize = size;
+    }
+    // When the user clicks anywhere outside of the modal, close it
+    window.onclick = function(event) {
+      if (event.target == modal) {
+        modal.style.display = "none";
+      }
+  }
+
+    function getList() {
+        var list = [];
+        var parent = document.getElementById("numbers");
+        let children = parent.children;
+        for (let j=0; j<children.length; j++) {
+            list.push(parseInt(children[j].value));
+        }
+        return list;
+    }
+
+    function choose() {
+
+        //if (event.keyCode == 13) {
+            let count = document.getElementById("number").value;
+            for (let j=0; j<parseInt(count); j++) {
+                tokens.push(String(j+1));
+            }
+            sel_num = tokens.length;
+        //}
+    }
+
+</script>
+
+</html>
