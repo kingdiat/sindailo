@@ -1,5 +1,5 @@
 <?php
-$cookie_name = "kingdiat";
+$cookie_name = "sindailo";
 if(!isset($_COOKIE[$cookie_name])) {
     echo "Cookie named '" . $cookie_name . "' is not set!";
 } else {

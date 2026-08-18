@@ -1,5 +1,5 @@
 <?php
-
+/*
 function base58_encode($hex) {
     $alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
     $dec = gmp_init($hex, 16);
@@ -20,7 +20,8 @@ function base58_encode($hex) {
 
     return $encoded;
 }
- 
+*/
+
 $cookie_name = "sindailo";
 $privateKey = random_bytes(8);
 $hexPriv = bin2hex($privateKey);

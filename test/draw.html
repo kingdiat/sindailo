@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ＡＩ太公筆</title>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif;
+      background: #eef1f4;
+      color: #20242a;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; }
+    main { width: min(1100px, 96vw); padding:6px 0 24px; }
+    h1 { margin: 0 0 14px; font-size: 1.35rem; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      padding: 12px; margin-bottom: 12px; border-radius: 14px;
+      background: #fff; box-shadow: 0 5px 24px #1f29371a;
+    }
+    label { display: flex; align-items: center; gap: 7px; font-size: .92rem; }
+    button, input { font: inherit; }
+    button {
+      border: 1px solid #d3d9e0; border-radius: 9px; padding: 8px 13px;
+      background: #fff; cursor: pointer;
+    }
+    button:hover { background: #f3f5f7; }
+    button.active { background: #20242a; color: #fff; border-color: #20242a; }
+    input[type="color"] { width: 42px; height: 34px; padding: 2px; border: 0; background: none; }
+    input[type="range"] { width: 80px; }
+    #penButton.active {
+      background: darkgreen;
+      color: white;
+    }
+    #eraserButton.active {
+      background: #2463eb;
+      color: white;
+    }
+    #sizeValue { min-width: 2.5rem; font-variant-numeric: tabular-nums; }
+    #canvas-wrap { overflow: hidden; border-radius: 14px; box-shadow: 0 8px 28px #1f293726; background: #fff; }
+    canvas { display: block; touch-action: none; }
+    .hint { margin: 10px 3px 0; color: #626b77; font-size: .85rem; }
+    @media (max-width:767px) and (pointer: coarse) {
+      #saveButton {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main>
+    <section class="toolbar" aria-label="繪圖工具列">
+      <button id="penButton" class="active" type="button">畫筆</button>
+      <button id="eraserButton" type="button">拭仔</button>
+      <label>色水 <input id="colorPicker" type="color" value="#D18111"></label>
+      <label>粗細 <input id="sizeSlider" type="range" min="1" max="30" value="8"><span id="sizeValue">8 px</span></label>
+      <button id="undoButton" type="button">回復</button>
+      <button id="clearButton" type="button">刣掉</button>
+      <button id="saveButton" type="button" disabled>儉做PNG</button>
+    </section>
+    <div id="canvas-wrap"></div>
+    <p class="hint">會使用鳥鼠、手控板、螢幕畫圖；快速齒：⌘/Ctrl＋Z 回復。</p>
+  </main>
+
+  <script>
+    let drawingLayer;
+    let erasing = false;
+    let snapshots = [];
+    let strokeStarted = false;
+
+    const $ = (selector) => document.querySelector(selector);
+
+    function canvasSize() {
+      const width = Math.min(1100, Math.floor(window.innerWidth * 0.96));
+      return { width, height: Math.max(420, Math.min(700, Math.floor(window.innerHeight * 0.76))) };
+    }
+
+    function setup() {
+      const size = canvasSize();
+      const canvas = createCanvas(size.width, size.height);
+      canvas.parent("canvas-wrap");
+      drawingLayer = createGraphics(size.width, size.height);
+      drawingLayer.background(255);
+      snapshots = [drawingLayer.get()];
+      bindControls();
+      loadBackgroundImage();
+    }
+
+    function draw() {
+      background(255);
+      image(drawingLayer, 0, 0);
+
+      if (isPointerDrawing()) {
+        if (!strokeStarted) strokeStarted = true;
+        drawingLayer.stroke(erasing ? 255 : $("#colorPicker").value);
+        drawingLayer.strokeWeight(Number($("#sizeSlider").value));
+        drawingLayer.strokeCap(ROUND);
+        drawingLayer.strokeJoin(ROUND);
+        drawingLayer.line(pmouseX, pmouseY, mouseX, mouseY);
+      } else if (strokeStarted) {
+        storeSnapshot();
+        strokeStarted = false;
+      }
+    }
+
+    function isPointerDrawing() {
+      return mouseIsPressed && mouseX >= 0 && mouseX < width && mouseY >= 0 && mouseY < height;
+    }
+
+    function storeSnapshot() {
+      snapshots.push(drawingLayer.get());
+      if (snapshots.length > 30) snapshots.shift();
+    }
+
+    function undo() {
+      if (snapshots.length <= 1) return;
+      snapshots.pop();
+      drawingLayer.clear();
+      drawingLayer.image(snapshots.at(-1), 0, 0, drawingLayer.width, drawingLayer.height);
+    }
+
+    function selectTool(useEraser) {
+      erasing = useEraser;
+      $("#penButton").classList.toggle("active", !useEraser);
+      $("#eraserButton").classList.toggle("active", useEraser);
+    }
+
+    function bindControls() {
+      $("#penButton").onclick = () => selectTool(false);
+      $("#eraserButton").onclick = () => selectTool(true);
+      $("#sizeSlider").oninput = (event) => $("#sizeValue").textContent = `${event.target.value} px`;
+      $("#undoButton").onclick = undo;
+      $("#clearButton").onclick = () => {
+        drawingLayer.background(255);
+        storeSnapshot();
+      };
+      $("#saveButton").onclick = () => saveCanvas("我的作品", "png");
+    }
+
+    function keyPressed(event) {
+      if ((event.metaKey || event.ctrlKey) && key.toLowerCase() === "z") {
+        event.preventDefault();
+        undo();
+      }
+    }
+
+    function windowResized() {
+      const size = canvasSize();
+      const oldImage = drawingLayer.get();
+      resizeCanvas(size.width, size.height);
+      drawingLayer = createGraphics(size.width, size.height);
+      drawingLayer.background(255);
+      drawingLayer.image(oldImage, 0, 0);
+      snapshots = [drawingLayer.get()];
+    }
+
+  function loadBackgroundImage() {
+    loadImage("/images/太公筆.png",
+      img => {
+      // 等比例縮放，完整放進畫布
+        const scale = Math.min(
+          drawingLayer.width / img.width,
+          drawingLayer.height / img.height
+        );
+
+        const w = img.width * scale;
+        const h = img.height * scale;
+
+        const x = (drawingLayer.width - w) / 2;
+        const y = (drawingLayer.height - h) / 2;
+
+        // 先清成白底
+        drawingLayer.background(255);
+
+        // 畫入圖片
+        drawingLayer.image(img, x, y, w, h);
+      // 設成 Undo 的起始狀態
+        snapshots = [
+          drawingLayer.get()
+        ];
+        $("#saveButton").disabled = false;
+      },
+
+      err => {
+        console.error("圖片載入失敗", err);
+      }
+    );
+  }   
+
+
+  </script>
+</body>
+</html>

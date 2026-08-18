@@ -1,0 +1,63 @@
+<html>
+<meta charset="utf8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<body style="font-size:1.5em">
+<div style="width:100%">
+錢包是管理公私鑰的所在，會使是獨立程式，嘛會使是硬體錢包，欲用的時才插入去電腦。MetaMask是chrome外掛
+，用瀏覽器開真利便，加密幣有試用鏈條，咱遮用sepolia，予對軟體體系有趣味的人試用。鎖匙是一對吔，有公鑰佮私鑰，親像
+一對翁某，翁會使公開予人知，某上大掌握全家經濟，是袂使予任何人知影吔。錢包內面無囥錢，私鑰嘛會使囥
+佇任何所在，準做錢包你顧好好，但是私鑰洩漏出去，你的錢照常真有可能無去。這就是軟體，毋是你古早想法
+，網路存在，程式有咧運作，遮仔錢才有意義，佮傳統紙票概念完全無仝。</div>
+<button id="connect">連接metamask</button>
+<div>鏈名 <span id="chain"></span> 地址 <span id="addr"></span> 賰額 <span id="balance"></span></div>
+
+<script type="module">
+import { ethers } from "https://esm.sh/ethers@6";
+import { createEVMClient } from "https://esm.sh/@metamask/connect-evm";
+alert(createEVMClient);
+
+async function connectMetaMask() {
+    if (!window.ethereum) {
+        alert("無裝MetaMask喔");
+        return;
+    }
+    const chainId = await window.ethereum.request({
+        method: "eth_chainId"
+    });
+    document.getElementById('chain').textContent = chainId;
+
+    const accounts = await window.ethereum.request({
+        method: "eth_requestAccounts"
+    });
+    const addr = accounts[0].slice(0, 6) + "..." + accounts[0].slice(-6);
+    document.getElementById("addr").textContent = addr;
+    const hex_balance = await window.ethereum.request({
+        method: "eth_getBalance",
+        params: [
+            accounts[0], "latest"
+        ]
+    });
+    const balance = (Number(BigInt(hex_balance)) / 1e18).toFixed(4);
+    document.getElementById("balance").textContent = balance;
+
+}
+document.getElementById("connect").addEventListener("click", connectMetaMask);
+
+/*/ 帳號切換
+window.ethereum?.on("accountsChanged", (accounts) => {
+  document.getElementById("addr").textContent =
+    accounts[0] || "未連接";
+});
+*/
+// 網路切換
+window.ethereum?.on("chainChanged", (chainId) => {
+  console.log("目前鏈 ID:", chainId);
+  connectMetaMask();
+});
+const provider =
+    new ethers.BrowserProvider(window.ethereum);
+
+const signer = await provider.getSigner();
+console.log(await signer.getAddress());
+</script>
+</body>

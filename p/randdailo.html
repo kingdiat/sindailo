@@ -47,11 +47,12 @@
     }
 
     function listener(event) {
-        cal_time(); 
+        //cal_time(); 
         sel = random_word();
-	words.splice(sel, 1);
+	    words.splice(sel, 1);
         if (sel == null) {	    
-            let t = Math.round((cal_time()/1000 * 10)/10);
+            //let t = Math.round((cal_time()/1000 * 10)/10);
+            let t = Math.round((performance.now()/1000 *10)/10);
             if (error_count!==0) { //無錯誤，綠色，有錯，紅色
                 show.innerHTML = "<span style='font-size: 40px'>END " + t + '秒'
                              + "</span>";

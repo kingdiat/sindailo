@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>會員註冊</title>
+</head>
+<body>
+
+<h2 style="font-color: green;">註冊 新台羅.台灣 </h2>
+<div id="emailError"></div>
+<form id="registerForm" action="register.php" method="post">
+    <p>
+        <label for="phone">手機</label>
+        <input
+            type="text"
+            id="phone"
+            email="email"
+            required
+        >
+    </p>
+    <p>
+        <label for="email">批箱</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            required
+        >
+    </p>
+    <p>
+        <label for="ether">乙太地址</label>
+        <input disabled
+            type="text"
+            id="ether"
+            name="ether"
+        >
+    </p>
+
+    <p>
+        <label for="name">本名：</label>
+        <input disabled
+            type="text"
+            id="name"
+            name="name"
+        >
+    </p>
+
+    <p>
+        <button type="submit">送去註冊</button>
+    </p>
+
+</form>
+<script>
+const form = document.getElementById("registerForm");
+const email = document.getElementById("email");
+const emailError = document.getElementById("emailError");
+
+function isValidEmail(value) {
+    // 實務上常用的簡化 Email 格式檢查
+    const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return pattern.test(value);
+}
+
+form.addEventListener("submit", function(event) {
+    const value = email.value.trim();
+    if (!isValidEmail(value)) {
+        event.preventDefault();
+        emailError.textContent = "Email 格式錯誤喔";
+        email.focus();
+        return;
+    }
+
+    emailError.textContent = "";
+});
+
+</script>
+</body>
+</html>
